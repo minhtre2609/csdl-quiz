@@ -21,6 +21,61 @@
 .test-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}.test-side{position:sticky;top:16px;display:grid;gap:13px}.test-side .numbers{max-height:240px}.test-card .actions{justify-content:space-between}.test-card>.feedback{margin-bottom:4px}.test-score{display:flex;flex-wrap:wrap;gap:7px 18px;margin:0 0 18px;padding:13px 16px;border:1px solid #cfe3d0;border-radius:11px;background:#eaf4e9;color:var(--dark);font-size:.9rem}.test-score strong{font-weight:790}.timer{display:flex;align-items:center;gap:8px;line-height:1.2;border-radius:10px;background:#eaf4e9;color:#184d3d;padding:8px 11px;font-weight:740;font-size:.83rem;white-space:nowrap}.timer output{font-variant-numeric:tabular-nums;font-size:1.23rem}.timer[data-urgent=true]{background:#fff1e8;color:#853823}.num[data-state=filled]{background:#eaf4e9;border-color:#b4ccba;color:#24513f}.test-review{max-width:180px}.test-submit{width:100%;margin-top:13px}.test-side .meter-label{margin-bottom:8px}.test-header{margin-bottom:10px;align-items:center}
 @media(max-width:800px){.exam-shell{padding-inline:18px}.test-layout{grid-template-columns:minmax(0,1fr) 190px;gap:14px}.test-side .numbers{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:640px){.exam-shell{padding-block:20px 34px}.test-layout{display:flex;flex-direction:column}.test-layout>*{width:100%}.test-side{position:static}.test-side .numbers{grid-template-columns:repeat(8,minmax(0,1fr))}.mode-nav a{font-size:.76rem;padding:6px 8px}.top-inner{gap:7px}.brand{gap:7px;font-size:.81rem}.mark{width:27px;height:27px;font-size:14px}.timer{font-size:.72rem}.timer output{font-size:1rem}}
+
+/* Grading and explanations */
+.option[aria-pressed=true]:not([data-state]){
+  border-color:#16634f;background:#e8f5ed;box-shadow:inset 4px 0 #16634f;
+}
+.option[aria-pressed=true]:not([data-state]) .letter{background:#16634f;border-color:#16634f;color:white}
+.option[data-state=correct],.feedback li[data-state=correct]{
+  --grade-fill:#e7f6eb;--grade-line:#378654;--grade-ink:#105330;--grade-badge:#17663b;
+}
+.option[data-state=wrong],.feedback li[data-state=wrong]{
+  --grade-fill:#fff0f1;--grade-line:#b94556;--grade-ink:#851d30;--grade-badge:#a52239;
+}
+.feedback li[data-state=other]{
+  --grade-fill:#f5f7f4;--grade-line:#a9b8af;--grade-ink:#3c5348;--grade-badge:#4a6056;
+}
+.option[data-state]{
+  background:var(--grade-fill);border-color:var(--grade-line);color:var(--grade-ink);
+  box-shadow:inset 4px 0 var(--grade-line);font-weight:650;
+}
+.option[data-state] .letter,.feedback li .letter{background:var(--grade-badge);border-color:var(--grade-badge);color:#fff}
+.grade-tags{display:flex;align-items:center;gap:5px 7px;flex-wrap:wrap}
+.grade-tag{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 8px;line-height:1.25;font-size:.74rem;font-weight:750;background:var(--grade-badge);color:#fff;white-space:nowrap}
+.grade-tag.is-picked{background:transparent;border:1px solid currentColor;color:var(--grade-ink);padding:3px 7px}
+.grade-icon{font-size:1em;line-height:1;font-weight:800}
+.feedback{--result-bg:#344c5d;margin-top:23px;padding:0;border:0;border-radius:0;background:transparent}
+.feedback[data-result=correct]{--result-bg:#145c38}
+.feedback[data-result=wrong]{--result-bg:#95243b}
+.feedback .result-banner{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;align-items:center;
+  padding:15px 17px;border-radius:13px;background:var(--result-bg);color:#fff;
+  box-shadow:0 5px 14px color-mix(in srgb,var(--result-bg) 24%,transparent);
+}
+.result-mark{
+  display:grid;place-items:center;width:42px;height:42px;border:1px solid #ffffff8c;
+  border-radius:11px;background:#ffffff20;color:#fff;font-size:1.55rem;font-weight:800;line-height:1;
+}
+.feedback .result-banner h3{color:#fff;font-size:clamp(1.12rem,2.3vw,1.42rem);letter-spacing:-.02em;margin:0;scroll-margin-block:18px}
+.feedback .result-banner h3:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:3px}
+.feedback .result-banner p{color:#fff;margin:3px 0 0;font-size:.87rem}
+.feedback .result-banner p strong{font-weight:800}
+.feedback .warning{padding:10px 12px;margin:12px 0 0;border:1px solid #d9ac51;border-left:4px solid #9a6504;background:#fff4d8;color:#694601}
+.feedback details{margin-top:17px}.feedback summary{font-size:.96rem;font-weight:760;color:var(--dark)}
+.feedback ul{gap:8px;margin:10px 0 0}
+.feedback li,.feedback li+li{
+  padding:10px 11px 10px 12px;border:1px solid var(--grade-line);
+  border-left:4px solid var(--grade-line);border-radius:10px;background:var(--grade-fill);color:#172e29;
+}
+.feedback .reason-head{display:flex;align-items:center;gap:7px;margin-bottom:5px;color:var(--grade-ink)}
+.feedback .reason-head .letter{display:inline-grid;width:25px;height:25px;border-radius:6px;font-size:.76rem;margin-right:0;flex:none}
+.feedback .reason-text{font-size:.9rem;line-height:1.55;color:#172e29;margin:0}
+@media(max-width:640px){
+  .option>.grade-tags{grid-column:2}.feedback .result-banner{gap:10px;padding:12px}
+  .result-mark{width:35px;height:35px;font-size:1.28rem}
+  .feedback .reason-text{font-size:.87rem}
+}
 </style>
 </head>
 <body>
@@ -37,7 +92,7 @@
     <div id="question"><div class="question-meta"><span id="counter"></span><button type="button" id="bookmark" class="bookmark" aria-pressed="false">Đánh dấu</button></div>
     <h2 class="prompt" tabindex="-1" id="prompt"></h2><div class="options" id="options" role="group" aria-labelledby="prompt"></div>
     <div class="actions"><button type="button" id="back" class="button">← Câu trước</button><button type="button" id="check" class="button primary check" disabled>Kiểm tra</button><button type="button" id="next" class="button">Câu tiếp →</button></div>
-    <section id="feedback" class="feedback" hidden><h3 id="verdict" aria-live="polite"></h3><p id="answer"></p><p id="warning" class="warning" hidden>⚠ Câu này có điểm cần đối chiếu. Xem giải thích bên dưới.</p><details id="rationale" open><summary>Giải thích từng phương án</summary><ul id="explanations"></ul></details></section></div>
+    <section id="feedback" class="feedback" hidden><div class="result-banner"><span class="result-mark" aria-hidden="true"></span><div><h3 id="verdict" tabindex="-1"></h3><p></p></div></div><p id="warning" class="warning" hidden>⚠ Câu này có điểm cần đối chiếu. Xem giải thích bên dưới.</p><details id="rationale" open><summary>Giải thích từng phương án</summary><ul id="explanations"></ul></details></section></div>
     <div id="empty" class="empty" hidden><h2 id="empty-title"></h2><p id="empty-copy"></p><button type="button" class="button" id="show-all">Xem tất cả câu</button></div>
   </article>
   <p class="hint" id="storage-hint">Tiến độ được lưu trên trình duyệt này. Kết quả chấm theo đáp án Azota.</p>
@@ -80,7 +135,7 @@
           <button class="button" id="exam-next" type="button">Câu tiếp →</button>
         </div>
         <section class="feedback" id="exam-feedback" hidden>
-          <h3 id="exam-verdict"></h3><p id="exam-answer"></p>
+          <div class="result-banner"><span class="result-mark" aria-hidden="true"></span><div><h3 id="exam-verdict"></h3><p></p></div></div>
           <p id="exam-warning" class="warning" hidden>⚠ Câu này có điểm cần đối chiếu.</p>
           <details id="exam-details" open><summary>Giải thích từng phương án</summary><ul id="exam-rationales"></ul></details>
         </section>
@@ -212,6 +267,83 @@ function renderSidebar(list) {
   grid.scrollTop = offset;
 }
 
+function gradingTags(label, icon, picked) {
+  const group = document.createElement("span");
+  group.className = "grade-tags";
+  const tag = document.createElement("span");
+  tag.className = "grade-tag";
+  if (icon) {
+    const symbol = document.createElement("span");
+    symbol.className = "grade-icon";
+    symbol.setAttribute("aria-hidden", "true");
+    symbol.textContent = icon;
+    tag.append(symbol);
+  }
+  tag.append(document.createTextNode(label));
+  group.append(tag);
+  if (picked) {
+    const yours = document.createElement("span");
+    yours.className = "grade-tag is-picked";
+    yours.textContent = "Bạn chọn";
+    group.append(yours);
+  }
+  return group;
+}
+
+function gradeChoice(el, original, answer, picked) {
+  if (original === answer) {
+    el.dataset.state = "correct";
+    el.append(gradingTags("Đáp án Azota", "✓", original === picked));
+  } else if (original === picked) {
+    el.dataset.state = "wrong";
+    el.append(gradingTags("Bạn chọn", "×", false));
+  }
+}
+
+function renderFeedback(panel, q, order, picked) {
+  const status = !picked ? "blank" : picked === q.answer ? "correct" : "wrong";
+  panel.dataset.result = status;
+  panel.querySelector(".result-mark").textContent = {correct:"✓", wrong:"×", blank:"–"}[status];
+  const title = panel.querySelector("h3");
+  title.textContent = {
+    correct: "Bạn trả lời đúng",
+    wrong: q.flagged ? "Khác đáp án Azota" : "Bạn trả lời sai",
+    blank: "Bạn bỏ trống câu này"
+  }[status];
+
+  const answer = document.createElement("strong");
+  answer.textContent = letters[order.indexOf(q.answer)];
+  const detail = panel.querySelector(".result-banner p");
+  detail.replaceChildren();
+  if (picked) {
+    const choice = document.createElement("strong");
+    choice.textContent = letters[order.indexOf(picked)];
+    detail.append("Bạn chọn ", choice, " · ");
+  }
+  detail.append("Đáp án Azota ", answer);
+  panel.querySelector(".warning").hidden = !q.flagged;
+  panel.querySelector("details").open = true;
+  panel.querySelector("ul").replaceChildren(...order.map((original, index) => {
+    const isAnswer = original === q.answer;
+    const row = document.createElement("li");
+    row.dataset.state = isAnswer ? "correct" : q.flagged ? "other" : "wrong";
+
+    const head = document.createElement("div");
+    head.className = "reason-head";
+    const marker = document.createElement("strong");
+    marker.className = "letter";
+    marker.textContent = letters[index];
+    const label = isAnswer ? (q.flagged ? "Azota chọn" : "Vì sao đúng") : (q.flagged ? "Cần đối chiếu" : "Vì sao sai");
+    head.append(marker, gradingTags(label, isAnswer ? "✓" : q.flagged ? "" : "×", original === picked));
+
+    const reason = document.createElement("p");
+    reason.className = "reason-text";
+    reason.textContent = q.explanations[letters.indexOf(original)];
+    row.append(head, reason);
+    return row;
+  }));
+}
+
 function renderChoices(q, response) {
   $("options").replaceChildren(...q.options.map((choice, index) => {
     const letter = letters[index];
@@ -230,13 +362,7 @@ function renderChoices(q, response) {
     label.className = "option-text";
     label.textContent = choice;
     el.append(marker, label);
-    if (response && (letter === q.answer || letter === response)) {
-      el.dataset.state = letter === q.answer ? "correct" : "wrong";
-      const tag = document.createElement("span");
-      tag.className = "tag";
-      tag.textContent = letter === q.answer ? "Đáp án Azota" : "Bạn chọn";
-      el.append(tag);
-    }
+    if (response) gradeChoice(el, letter, q.answer, response);
     return el;
   }));
 }
@@ -266,19 +392,7 @@ function render() {
   $("back").disabled = !list.some(item => item.id < q.id);
   $("next").disabled = !list.some(item => item.id > q.id);
   $("feedback").hidden = !response;
-  if (response) {
-    $("verdict").textContent = response === q.answer ? "Bạn chọn đúng theo Azota" : "Bạn chọn khác đáp án Azota";
-    $("answer").textContent = "Bạn chọn " + response + ". Đáp án Azota: " + q.answer + ".";
-    $("warning").hidden = !q.flagged;
-    $("rationale").open = true;
-    $("explanations").replaceChildren(...q.explanations.map((explanation, index) => {
-      const li = document.createElement("li");
-      const marker = document.createElement("strong");
-      marker.textContent = letters[index] + ".";
-      li.append(marker, document.createTextNode(explanation));
-      return li;
-    }));
-  }
+  if (response) renderFeedback($("feedback"), q, [...letters], response);
 }
 
 $("filter").addEventListener("change", event => changeFilter(event.target.value));
@@ -297,8 +411,8 @@ $("check").addEventListener("click", () => {
   progress().responses[current] = selected;
   save();
   render();
-  $("verdict").setAttribute("tabindex", "-1");
   $("verdict").focus({preventScroll:true});
+  $("feedback").querySelector(".result-banner").scrollIntoView({block:"nearest"});
 });
 $("reset").addEventListener("click", () => {
   if (!confirm("Xóa câu đã làm và đánh dấu của " + deck().title + "?")) return;
@@ -517,30 +631,12 @@ render();
       label.className = "option-text";
       label.textContent = q.options[letters.indexOf(original)];
       el.append(marker, label);
-      if (test.finished && (original === q.answer || original === picked)) {
-        el.dataset.state = original === q.answer ? "correct" : "wrong";
-        const tag = document.createElement("span");
-        tag.className = "tag";
-        tag.textContent = original === q.answer ? "Đáp án Azota" : "Bạn chọn";
-        el.append(tag);
-      }
+      if (test.finished) gradeChoice(el, original, q.answer, picked);
       return el;
     }));
 
     $("exam-feedback").hidden = !test.finished;
-    if (!test.finished) return;
-    $("exam-verdict").textContent = { correct:"Đúng theo Azota", wrong:"Khác đáp án Azota", blank:"Chưa trả lời" }[examStatus(item)];
-    const pickedText = picked ? "Bạn chọn " + letters[item.order.indexOf(picked)] + ". " : "";
-    $("exam-answer").textContent = pickedText + "Đáp án Azota: " + letters[item.order.indexOf(q.answer)] + ".";
-    $("exam-warning").hidden = !q.flagged;
-    $("exam-details").open = true;
-    $("exam-rationales").replaceChildren(...item.order.map((original,index) => {
-      const li = document.createElement("li");
-      const label = document.createElement("strong");
-      label.textContent = letters[index] + ".";
-      li.append(label, document.createTextNode(q.explanations[letters.indexOf(original)]));
-      return li;
-    }));
+    if (test.finished) renderFeedback($("exam-feedback"), q, item.order, picked);
   }
 
   function renderExam() {
