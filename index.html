@@ -88,6 +88,16 @@
 .book-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0}.book-grid>div,.book-example{border:1px solid var(--line);background:#f3f7f1;border-radius:9px;padding:10px 13px}.book-example{margin:13px 0;border-left:4px solid var(--green)}.book-grid p,.book-example p{margin:4px 0 0}.book-action{display:inline-block;text-decoration:none}.book-section>.book-action{margin-top:12px}
 @media(max-width:830px){.book-shell{padding-inline:18px}.book-layout{grid-template-columns:180px minmax(0,1fr);gap:13px}}
 @media(max-width:640px){.head-controls{justify-content:flex-start}.main .head{align-items:start;flex-direction:column}.mode-nav{gap:1px}.mode-nav a{padding:4px 6px}.book-shell{padding-top:21px}.book-layout,.book-header{grid-template-columns:1fr;gap:12px}.book-header>.book-action{justify-self:start}.book-toc{position:static;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px}.book-grid{grid-template-columns:1fr}.book-section table{font-size:.79rem}.book-section th,.book-section td{padding:6px}}
+
+.practice-set+.practice-set{border-top:1px solid var(--line);margin-top:3px;padding-top:8px}
+.practice-set .deck{border-color:var(--line);padding:9px}
+.practice-set .deck[aria-expanded=true]{background:var(--soft);border-color:#c9ddcc}
+.practice-set .deck strong{font-size:.88rem}.practice-groups{display:grid;gap:3px;margin:5px 0 1px;padding-left:8px;border-left:2px solid var(--line)}
+.practice-groups .deck{border-color:transparent;padding:6px 8px;align-items:center}
+.practice-groups .deck strong{font-size:.78rem;font-weight:650}
+.practice-groups .deck span{font-size:.72rem}
+.practice-groups .deck[aria-pressed=true]{border-color:#c9ddcc}
+@media(max-width:640px){.deck-list{grid-template-columns:1fr}.practice-groups{grid-template-columns:1fr 1fr}.practice-set .deck{flex-wrap:nowrap}.practice-groups .deck:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -96,10 +106,10 @@
 <aside class="side" aria-label="Điều hướng đề">
   <section class="side-card deck-card"><h2>Chọn đề</h2><div class="deck-list" id="decks"></div></section>
   <section class="side-card stats-card"><h2>Tiến độ</h2><dl class="stats"><div><dt>Đã làm</dt><dd id="done">0</dd></div><div><dt>Đúng</dt><dd id="correct">0</dd></div><div><dt>Sai</dt><dd id="wrong">0</dd></div></dl><progress id="progress" class="progress" aria-label="Tiến độ làm đề" value="0" max="1"></progress><p class="meter-label" id="meter"></p></section>
-  <section class="side-card nav-card"><div class="grid-head"><h2>Danh sách câu</h2><small id="grid-count"></small></div><div id="numbers" class="numbers"></div><button type="button" class="secondary" id="reset">Làm lại đề này</button></section>
+  <section class="side-card nav-card"><div class="grid-head"><h2>Danh sách câu</h2><small id="grid-count"></small></div><div id="numbers" class="numbers"></div><button type="button" class="secondary" id="reset">Làm lại nhóm này</button></section>
 </aside>
 <main class="main">
-  <div class="head"><div><h1 id="deck-title">Đề 01</h1><p id="subtitle"></p></div><div class="head-controls"><label class="filter">Chủ đề<select id="topic-filter"><option value="all">Tất cả chủ đề</option><option value="0">Kiến thức bổ trợ</option><option value="1">1 · Lược đồ ERD</option><option value="2">2 · Phụ thuộc hàm và bao đóng</option><option value="3">3 · Đại số quan hệ</option><option value="4">4 · Tìm khóa và chuẩn hóa</option><option value="5">5 · Lược đồ quan hệ và DDL</option></select></label><label class="filter">Hiển thị<select id="filter"><option value="all">Tất cả câu</option><option value="todo">Chưa làm</option><option value="wrong">Câu trả lời sai</option><option value="marked">Đã đánh dấu</option></select></label></div></div>
+  <div class="head"><div><h1 id="deck-title">Đề gốc</h1><p id="subtitle"></p></div><div class="head-controls"><label class="filter">Hiển thị<select id="filter"><option value="all">Tất cả câu</option><option value="todo">Chưa làm</option><option value="wrong">Câu trả lời sai</option><option value="marked">Đã đánh dấu</option></select></label></div></div>
   <article class="work" id="work">
     <div id="question"><div class="question-meta"><div><span id="counter"></span><span id="practice-topic" class="topic-pill"></span></div><button type="button" id="bookmark" class="bookmark" aria-pressed="false">Đánh dấu</button></div>
     <h2 class="prompt" tabindex="-1" id="prompt"></h2><div class="options" id="options" role="group" aria-labelledby="prompt"></div>
@@ -223,7 +233,6 @@ const topicText = id => id ? "Nhóm " + id + " · " + topicNames[id] : topicName
 let storageAvailable = true;
 let restored;
 try { restored = JSON.parse(localStorage.getItem(key) || "{}"); } catch { storageAvailable = false; }
-let active = Number.isInteger(restored?.active) && decks[restored.active] ? restored.active : 0;
 const state = decks.map((deck, index) => {
   const saved = restored?.decks?.[index];
   return {
@@ -232,28 +241,47 @@ const state = decks.map((deck, index) => {
     marks: new Set(deck.questions.filter(q => Array.isArray(saved?.marks) && saved.marks.includes(q.id)).map(q => q.id))
   };
 });
+
+const practiceGroup = topic => topic === 0 ? 5 : topic;
+const practiceTopics = [...topicNames.slice(1, 5), "Kiến thức bổ trợ"];
+const practiceSets = [
+  {title:"Đề gốc", sources:[0,1]},
+  {title:"Đề thêm theo cấu trúc", sources:[2]}
+].map(set => ({
+  ...set,
+  questions: set.sources.flatMap(source => decks[source].questions.map(q => ({...q,source})))
+    .map((q, index) => ({...q, number:index+1, group:practiceGroup(q.topic)}))
+}));
+const restoredSource = Number.isInteger(restored?.active) && decks[restored.active] ? restored.active : 0;
+let collection = restoredSource === 2 ? 1 : 0;
 let selected = "";
 let filter = "all";
-let topic = "all";
-let current = state[active].current;
-const deck = () => decks[active];
-const progress = () => state[active];
-const question = () => deck().questions.find(q => q.id === current);
+let topic = Number.isInteger(restored?.practiceTopic) && restored.practiceTopic >= 1 && restored.practiceTopic <= 5
+  ? restored.practiceTopic : "all";
+const deck = () => practiceSets[collection];
+const practiceSetQuestions = () => deck().questions.filter(q => topic === "all" || q.group === topic);
+const locationOf = source => deck().questions.find(q => q.source === source && q.id === state[source].current);
+let current = locationOf(restoredSource)?.number ?? 1;
+let lastSource = restoredSource;
+const question = () => practiceSetQuestions().find(q => q.number === current);
+const responseTo = q => state[q.source].responses[q.id];
+const isMarked = q => state[q.source].marks.has(q.id);
 
 function save() {
   try {
-    localStorage.setItem(key, JSON.stringify({active, decks:state.map(s => ({...s, marks:[...s.marks]}))}));
+    localStorage.setItem(key, JSON.stringify({
+      active:lastSource, practiceTopic:topic, decks:state.map(s => ({...s, marks:[...s.marks]}))
+    }));
   } catch { storageAvailable = false; }
   if (!storageAvailable) $("storage-hint").textContent = "Trình duyệt đang chặn lưu tiến độ. Hai đề cũ dùng đáp án Azota.";
 }
 
 function visibleQuestions() {
-  return deck().questions.filter(q => {
-    if (topic !== "all" && q.topic !== Number(topic)) return false;
-    const response = progress().responses[q.id];
+  return practiceSetQuestions().filter(q => {
+    const response = responseTo(q);
     if (filter === "todo") return !response;
     if (filter === "wrong") return response && response !== q.answer;
-    if (filter === "marked") return progress().marks.has(q.id);
+    if (filter === "marked") return isMarked(q);
     return true;
   });
 }
@@ -267,65 +295,100 @@ function button(text, cls, onClick) {
   return el;
 }
 
-function go(id, focus = true) {
-  if (id !== undefined) {
-    current = id;
-    progress().current = id;
-  } else {
-    current = null;
+function go(number, focus = true) {
+  current = number ?? null;
+  const q = question();
+  if (q) {
+    lastSource = q.source;
+    state[q.source].current = q.id;
   }
   selected = "";
   save();
   render();
-  if (focus && question()) $("prompt").focus();
+  if (focus && q) $("prompt").focus();
 }
 
 function changeFilter(value) {
   filter = value;
   $("filter").value = filter;
   const list = visibleQuestions();
-  go(list.some(q => q.id === current) ? current : list[0]?.id, false);
+  go(list.some(q => q.number === current) ? current : list[0]?.number, false);
+}
+
+function chooseCollection(index, group = "all") {
+  if (collection !== index) {
+    collection = index;
+    lastSource = deck().sources[0];
+    current = locationOf(lastSource)?.number ?? 1;
+  }
+  topic = group;
+  changeFilter("all");
 }
 
 function renderSidebar(list) {
-  $("decks").replaceChildren(...decks.map((item, index) => {
-    const el = button("", "deck", () => {
-      active = index;
-      filter = "all";
-      $("filter").value = filter;
-      go(progress().current, false);
-      $("decks").children[index].focus();
+  $("decks").replaceChildren(...practiceSets.map((set, index) => {
+    const section = document.createElement("div");
+    section.className = "practice-set";
+    const panelId = "practice-groups-" + index;
+    const heading = button("", "deck", () => {
+      chooseCollection(index);
+      $("practice-collection-" + index).focus();
     });
-    el.setAttribute("aria-pressed", String(index === active));
-    const title = document.createElement("strong");
-    title.textContent = item.title;
-    const count = document.createElement("span");
-    count.textContent = item.questions.length + " câu";
-    el.append(title, count);
-    return el;
+    heading.id = "practice-collection-" + index;
+    heading.setAttribute("aria-expanded", String(collection === index));
+    heading.setAttribute("aria-controls", panelId);
+    appendChoice(heading, set.title, set.questions.length);
+    const groups = document.createElement("div");
+    groups.className = "practice-groups";
+    groups.id = panelId;
+    groups.hidden = collection !== index;
+    for (const [i, name] of practiceTopics.entries()) {
+      const group = i + 1;
+      const link = button("", "deck", () => {
+        chooseCollection(index, group);
+        $("practice-group-" + index + "-" + group).focus();
+      });
+      link.id = "practice-group-" + index + "-" + group;
+      link.setAttribute("aria-pressed", String(collection === index && topic === group));
+      appendChoice(link, group + " · " + name, set.questions.filter(q => q.group === group).length);
+      groups.append(link);
+    }
+    section.append(heading, groups);
+    return section;
   }));
-  const done = Object.keys(progress().responses).length;
-  const correct = deck().questions.filter(q => progress().responses[q.id] === q.answer).length;
+  const pool = practiceSetQuestions();
+  const done = pool.filter(responseTo).length;
+  const correct = pool.filter(q => responseTo(q) === q.answer).length;
   $("done").textContent = done;
   $("correct").textContent = correct;
   $("wrong").textContent = done - correct;
-  $("progress").max = deck().questions.length;
+  $("progress").max = pool.length;
   $("progress").value = done;
-  $("meter").textContent = done + "/" + deck().questions.length + " câu đã kiểm tra";
+  $("meter").textContent = done + "/" + pool.length + " câu đã kiểm tra";
   $("grid-count").textContent = list.length + " câu";
-  $("reset").disabled = done === 0 && progress().marks.size === 0;
+  $("reset").textContent = topic === "all" ? "Làm lại đề này" : "Làm lại nhóm này";
+  $("reset").disabled = done === 0 && !pool.some(isMarked);
   const grid = $("numbers");
   const offset = grid.scrollTop;
   grid.replaceChildren(...list.map(q => {
-    const el = button(String(q.id), "num", () => go(q.id));
-    const response = progress().responses[q.id];
-    el.setAttribute("aria-label", "Câu " + q.id + (response ? response === q.answer ? ", đúng" : ", sai" : ", chưa làm") + (progress().marks.has(q.id) ? ", đã đánh dấu" : ""));
-    if (q.id === current) el.setAttribute("aria-current", "true");
+    const el = button(String(q.number), "num", () => go(q.number));
+    const response = responseTo(q);
+    const status = response ? response === q.answer ? ", đúng" : ", sai" : ", chưa làm";
+    el.setAttribute("aria-label", "Câu " + q.number + status + (isMarked(q) ? ", đã đánh dấu" : ""));
+    if (q.number === current) el.setAttribute("aria-current", "true");
     if (response) el.dataset.state = response === q.answer ? "correct" : "wrong";
-    el.classList.toggle("is-marked", progress().marks.has(q.id));
+    el.classList.toggle("is-marked", isMarked(q));
     return el;
   }));
   grid.scrollTop = offset;
+}
+
+function appendChoice(el, label, total) {
+  const title = document.createElement("strong");
+  const count = document.createElement("span");
+  title.textContent = label;
+  count.textContent = total + " câu";
+  el.append(title, count);
 }
 
 function gradingTags(label, icon, picked) {
@@ -437,7 +500,8 @@ function render() {
   renderSidebar(list);
   if (!storageAvailable) $("storage-hint").textContent = "Trình duyệt đang chặn lưu tiến độ. Hai đề cũ dùng đáp án Azota.";
   $("deck-title").textContent = deck().title;
-  $("subtitle").textContent = deck().questions.length + " câu có giải thích từng phương án";
+  $("subtitle").textContent = topic === "all" ? deck().questions.length + " câu có giải thích từng phương án"
+    : "Nhóm " + topic + " · " + practiceTopics[topic - 1] + " · " + practiceSetQuestions().length + " câu";
   $("question").hidden = !q;
   $("empty").hidden = Boolean(q);
   if (!q) {
@@ -445,53 +509,53 @@ function render() {
     $("empty-copy").textContent = {todo:"Bạn có thể xem lại các câu đã làm.", wrong:"Những câu trả lời sai sẽ hiện tại đây.", marked:"Dùng nút Đánh dấu để lưu câu cần xem lại."}[filter] || "";
     return;
   }
-  const response = progress().responses[q.id];
-  $("counter").textContent = "Câu " + q.id + " / " + deck().questions.length;
-  $("practice-topic").textContent = topicText(q.topic);
+  const response = responseTo(q);
+  const sourceLabel = collection === 0 ? " · " + decks[q.source].title + ", câu " + q.id : "";
+  $("counter").textContent = "Câu " + q.number + " / " + deck().questions.length + sourceLabel;
+  $("practice-topic").textContent = "Nhóm " + q.group + " · " + practiceTopics[q.group - 1];
   $("prompt").textContent = q.prompt;
-  $("bookmark").textContent = progress().marks.has(q.id) ? "★ Đã đánh dấu" : "☆ Đánh dấu";
-  $("bookmark").setAttribute("aria-pressed", String(progress().marks.has(q.id)));
+  $("bookmark").textContent = isMarked(q) ? "★ Đã đánh dấu" : "☆ Đánh dấu";
+  $("bookmark").setAttribute("aria-pressed", String(isMarked(q)));
   renderChoices(q, response);
   $("check").hidden = Boolean(response);
   $("check").disabled = !selected;
-  $("back").disabled = !list.some(item => item.id < q.id);
-  $("next").disabled = !list.some(item => item.id > q.id);
+  $("back").disabled = !list.some(item => item.number < q.number);
+  $("next").disabled = !list.some(item => item.number > q.number);
   $("feedback").hidden = !response;
   if (response) renderFeedback($("feedback"), q, [...letters], response);
 }
 
 $("filter").addEventListener("change", event => changeFilter(event.target.value));
-$("topic-filter").addEventListener("change", event => {
-  topic = event.target.value;
-  changeFilter(filter);
-});
-$("show-all").addEventListener("click", () => {
-  topic = "all";
-  $("topic-filter").value = topic;
-  changeFilter("all");
-});
-$("back").addEventListener("click", () => go(visibleQuestions().findLast(q => q.id < current)?.id));
-$("next").addEventListener("click", () => go(visibleQuestions().find(q => q.id > current)?.id));
+$("show-all").addEventListener("click", () => changeFilter("all"));
+$("back").addEventListener("click", () => go(visibleQuestions().findLast(q => q.number < current)?.number));
+$("next").addEventListener("click", () => go(visibleQuestions().find(q => q.number > current)?.number));
 $("bookmark").addEventListener("click", () => {
-  const marks = progress().marks;
-  if (marks.has(current)) marks.delete(current);
-  else marks.add(current);
+  const q = question();
+  const marks = state[q.source].marks;
+  if (marks.has(q.id)) marks.delete(q.id);
+  else marks.add(q.id);
   save();
   render();
 });
 $("check").addEventListener("click", () => {
-  if (!selected || progress().responses[current]) return;
-  progress().responses[current] = selected;
+  const q = question();
+  if (!selected || !q || responseTo(q)) return;
+  state[q.source].responses[q.id] = selected;
   save();
   render();
   $("verdict").focus({preventScroll:true});
   $("feedback").querySelector(".result-banner").scrollIntoView({block:"nearest"});
 });
 $("reset").addEventListener("click", () => {
-  if (!confirm("Xóa câu đã làm và đánh dấu của " + deck().title + "?")) return;
-  state[active] = {current:1, responses:{}, marks:new Set()};
+  const title = topic === "all" ? deck().title : "Nhóm " + topic + " của " + deck().title;
+  if (!confirm("Xóa câu đã làm và đánh dấu của " + title + "?")) return;
+  for (const q of practiceSetQuestions()) {
+    delete state[q.source].responses[q.id];
+    state[q.source].marks.delete(q.id);
+  }
   changeFilter("all");
 });
+if (!question()) current = practiceSetQuestions()[0]?.number ?? null;
 render();
 
 (() => {
@@ -575,16 +639,8 @@ render();
       if (saved.attempt?.finished && Boolean(saved.prefs?.real) !== realMode()) pendingSetup = true;
       renderExam();
     } else {
-      const practiceTopic = location.hash.match(/^#luyen\/([0-5])$/)?.[1] ?? "all";
-      if (practiceTopic !== "all") {
-        const available = decks.findIndex(d => d.questions.some(q => q.topic === Number(practiceTopic)));
-        if (!deck().questions.some(q => q.topic === Number(practiceTopic)) && available >= 0) active = available;
-      }
-      if (topic !== practiceTopic || !question()) {
-        topic = practiceTopic;
-        $("topic-filter").value = topic;
-        changeFilter("all");
-      }
+      const practiceTopic = location.hash.match(/^#luyen\/([0-5])$/)?.[1];
+      if (practiceTopic !== undefined) chooseCollection(collection, practiceGroup(Number(practiceTopic)));
     }
   }
 
