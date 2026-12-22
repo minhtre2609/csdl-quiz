@@ -186,6 +186,9 @@
 .review-detail .option:disabled{opacity:1}
 .review-empty{margin:0;padding:20px;border:1px dashed var(--line);border-radius:12px}
 @media(max-width:640px){.result-card{grid-template-columns:1fr;gap:14px}.result-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.review-item>summary{grid-template-columns:1fr auto}.review-prompt{grid-row:2;grid-column:1/-1}}
+.practice-result .result-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.practice-result h2{margin:0 0 7px}
+.practice-retry-nav{margin:0 0 14px}
 </style>
 </head>
 <body>
@@ -221,6 +224,24 @@
 </aside>
 <main class="main" id="practice-content" tabindex="-1">
   <div class="head"><div><h1 id="deck-title">Đề gốc</h1><p id="subtitle"></p></div><div class="head-controls"><label class="filter">Hiển thị<select id="filter"><option value="all">Tất cả câu</option><option value="todo">Chưa làm</option><option value="wrong">Câu trả lời sai</option><option value="marked">Đã đánh dấu</option></select></label></div></div>
+  <div class="practice-retry-nav" id="practice-retry-nav" hidden><button type="button" class="button" id="practice-retry-back">← Về kết quả ban đầu</button></div>
+  <section class="result-card practice-result" id="practice-result" aria-labelledby="practice-result-title" hidden>
+    <div class="result-metric"><span>Điểm bài luyện</span><div class="result-score"><strong id="practice-score"></strong><span>/ 10</span></div><progress id="practice-score-meter" class="result-meter" max="10" aria-label="Điểm trên thang 10"></progress></div>
+    <div class="result-summary">
+      <h2 id="practice-result-title" tabindex="-1"></h2>
+      <p id="practice-result-scope"></p>
+      <dl class="result-stats">
+        <div class="correct"><dt>Đúng</dt><dd id="practice-result-correct"></dd></div>
+        <div class="wrong"><dt>Sai</dt><dd id="practice-result-wrong"></dd></div>
+        <div><dt>Bỏ trống</dt><dd>0</dd></div>
+      </dl>
+      <div class="result-actions">
+        <button type="button" class="button primary" id="practice-retry"></button>
+        <button type="button" class="button" id="practice-review-wrong">Xem câu sai</button>
+        <button type="button" class="button" id="practice-review-all">Xem lại bài làm</button>
+      </div>
+    </div>
+  </section>
   <article class="work" id="work">
     <div id="question"><div class="question-meta"><div><span id="counter"></span><span id="practice-topic" class="topic-pill"></span><span id="practice-pdf-source" class="pdf-source" hidden></span></div><button type="button" id="bookmark" class="bookmark" aria-pressed="false">Đánh dấu</button></div>
     <p id="pdf-question-notice" class="pdf-notice" hidden></p><h2 class="prompt" tabindex="-1" id="prompt"></h2><div class="options" id="options" role="group" aria-labelledby="prompt"></div>
@@ -451,27 +472,37 @@ let selected = "";
 let filter = "all";
 let topic = Number.isInteger(restored?.practiceTopic) && restored.practiceTopic >= 1 && restored.practiceTopic <= 5
   ? restored.practiceTopic : "all";
+const scoreFormat = new Intl.NumberFormat("vi-VN", {minimumFractionDigits:1, maximumFractionDigits:1});
 const deck = () => practiceSets[collection];
-const practiceSetQuestions = () => deck().questions.filter(q => topic === "all" || q.group === topic);
+const practiceScope = () => deck().questions.filter(q => topic === "all" || q.group === topic);
+const practiceScopeKey = () => deck().route + "/" + topic;
+const practiceQuestionId = q => q.source + ":" + q.id;
+const practiceRetries = new Map(Object.entries(restored?.practiceRetries ?? {}));
+let retryingPractice = false;
+const originalResponse = q => state[q.source].responses[q.id];
+const practiceMissed = () => practiceScope().filter(q => originalResponse(q) && !isCorrect(q, originalResponse(q)));
+const practiceSetQuestions = () => retryingPractice ? practiceMissed() : practiceScope();
 const locationOf = source => deck().questions.find(q => q.source === source && q.id === state[source].current);
 let current = locationOf(restoredSource)?.number ?? 1;
 let lastSource = restoredSource;
 const question = () => practiceSetQuestions().find(q => q.number === current);
-const responseTo = q => state[q.source].responses[q.id];
+const practiceRetryAnswers = () => practiceRetries.get(practiceScopeKey());
+const responseTo = q => retryingPractice ? practiceRetryAnswers()?.[practiceQuestionId(q)] : originalResponse(q);
 const isCorrect = (q, choice) => (q.answers ?? [q.answer]).includes(choice);
 const isMarked = q => state[q.source].marks.has(q.id);
 
 function save() {
   try {
     localStorage.setItem(key, JSON.stringify({
-      active:lastSource, practiceTopic:topic, pdfBankRevision, decks:state.map(s => ({...s, marks:[...s.marks]}))
+      active:lastSource, practiceTopic:topic, pdfBankRevision,
+      decks:state.map(s => ({...s, marks:[...s.marks]})), practiceRetries:Object.fromEntries(practiceRetries)
     }));
   } catch { storageAvailable = false; }
   if (!storageAvailable) $("storage-hint").textContent = "Trình duyệt đang chặn lưu tiến độ. Đề gốc dùng đáp án Azota.";
 }
 
-function visibleQuestions() {
-  return practiceSetQuestions().filter(q => {
+function visibleQuestions(pool = practiceSetQuestions()) {
+  return pool.filter(q => {
     const response = responseTo(q);
     if (filter === "todo") return !response;
     if (filter === "wrong") return response && !isCorrect(q, response);
@@ -510,6 +541,7 @@ function changeFilter(value) {
 }
 
 function chooseCollection(index, group = "all") {
+  retryingPractice = false;
   if (collection !== index) {
     collection = index;
     lastSource = deck().sources[0];
@@ -519,7 +551,7 @@ function chooseCollection(index, group = "all") {
   changeFilter("all");
 }
 
-function renderSidebar(list) {
+function renderSidebar(list, pool, done, correct) {
   $("decks").replaceChildren(...practiceSets.map((set, index) => {
     const section = document.createElement("div");
     section.className = "practice-set";
@@ -550,9 +582,6 @@ function renderSidebar(list) {
     section.append(heading, groups);
     return section;
   }));
-  const pool = practiceSetQuestions();
-  const done = pool.filter(responseTo).length;
-  const correct = pool.filter(q => isCorrect(q, responseTo(q))).length;
   $("done").textContent = done;
   $("correct").textContent = correct;
   $("wrong").textContent = done - correct;
@@ -560,8 +589,8 @@ function renderSidebar(list) {
   $("progress").value = done;
   $("meter").textContent = done + "/" + pool.length + " câu đã kiểm tra";
   $("grid-count").textContent = list.length + " câu";
-  $("reset").textContent = topic === "all" ? "Làm lại đề này" : "Làm lại nhóm này";
-  $("reset").disabled = done === 0 && !pool.some(isMarked);
+  $("reset").textContent = retryingPractice ? "Làm lại lượt luyện câu sai" : topic === "all" ? "Làm lại đề này" : "Làm lại nhóm này";
+  $("reset").disabled = done === 0 && (retryingPractice || !pool.some(isMarked));
   const grid = $("numbers");
   const offset = grid.scrollTop;
   grid.replaceChildren(...list.map(q => {
@@ -696,14 +725,46 @@ function renderChoices(q, response) {
   }));
 }
 
+function practiceScopeTitle() {
+  return topic === "all" ? deck().title : "Nhóm " + topic + " · " + practiceTopics[topic - 1];
+}
+
+function renderPracticeResult(total, done, correct) {
+  const finished = total > 0 && done === total;
+  $("practice-result").hidden = !finished;
+  $("practice-retry-nav").hidden = !retryingPractice;
+  if (!finished) return;
+
+  const wrong = done - correct;
+  const points = correct * 10 / total;
+  $("practice-result-title").textContent = retryingPractice ? "Kết quả luyện lại" : topic === "all" ? "Hoàn thành đề" : "Hoàn thành nhóm";
+  $("practice-result-scope").textContent = practiceScopeTitle() + " · " + total + " câu";
+  $("practice-score").textContent = scoreFormat.format(points);
+  $("practice-score-meter").value = points;
+  $("practice-result-correct").textContent = correct;
+  $("practice-result-wrong").textContent = wrong;
+  $("practice-review-wrong").hidden = wrong === 0;
+  $("practice-retry").hidden = retryingPractice || wrong === 0;
+  if (!retryingPractice && wrong) {
+    const savedAnswers = practiceRetryAnswers();
+    const answered = practiceMissed().filter(q => /^[A-D]$/.test(savedAnswers?.[practiceQuestionId(q)] ?? "")).length;
+    $("practice-retry").textContent = answered > 0 && answered < wrong ? "Tiếp tục luyện câu sai" : "Luyện lại " + wrong + " câu sai";
+  }
+}
+
 function render() {
-  const list = visibleQuestions();
-  const q = question();
-  renderSidebar(list);
+  const pool = practiceSetQuestions();
+  const list = visibleQuestions(pool);
+  const q = pool.find(q => q.number === current);
+  const done = pool.filter(responseTo).length;
+  const correct = pool.filter(q => isCorrect(q, responseTo(q))).length;
+  renderSidebar(list, pool, done, correct);
+  renderPracticeResult(pool.length, done, correct);
   if (!storageAvailable) $("storage-hint").textContent = "Trình duyệt đang chặn lưu tiến độ. Đề gốc dùng đáp án Azota.";
   $("deck-title").textContent = deck().title;
-  $("subtitle").textContent = topic === "all" ? deck().questions.length + (collection === 0 ? " câu có giải thích từng phương án" : " câu có giải thích theo câu")
-    : "Nhóm " + topic + " · " + practiceTopics[topic - 1] + " · " + practiceSetQuestions().length + " câu";
+  $("subtitle").textContent = retryingPractice ? "Luyện lại câu sai · " + practiceScopeTitle() + " · " + pool.length + " câu"
+    : topic === "all" ? deck().questions.length + (collection === 0 ? " câu có giải thích từng phương án" : " câu có giải thích theo câu")
+    : practiceScopeTitle() + " · " + pool.length + " câu";
   $("question").hidden = !q;
   $("empty").hidden = Boolean(q);
   if (!q) {
@@ -713,7 +774,9 @@ function render() {
   }
   const response = responseTo(q);
   const sourceLabel = collection === 0 ? " · " + decks[q.source].title + ", câu " + q.id : "";
-  $("counter").textContent = "Câu " + q.number + " / " + deck().questions.length + sourceLabel;
+  $("counter").textContent = retryingPractice
+    ? "Câu " + (pool.indexOf(q) + 1) + " / " + pool.length + sourceLabel
+    : "Câu " + q.number + " / " + deck().questions.length + sourceLabel;
   $("practice-topic").textContent = "Nhóm " + q.group + " · " + practiceTopics[q.group - 1];
   $("practice-pdf-source").hidden = !q.sourcePage;
   $("practice-pdf-source").textContent = q.sourcePage ? "PDF · tr. " + q.sourcePage : "";
@@ -748,18 +811,61 @@ $("bookmark").addEventListener("click", () => {
 $("check").addEventListener("click", () => {
   const q = question();
   if (!selected || !q || responseTo(q)) return;
-  state[q.source].responses[q.id] = selected;
+  const wasComplete = !$("practice-result").hidden;
+  if (retryingPractice) practiceRetryAnswers()[practiceQuestionId(q)] = selected;
+  else state[q.source].responses[q.id] = selected;
   save();
   render();
+  if (!wasComplete && !$("practice-result").hidden) {
+    $("practice-result-title").focus();
+    return;
+  }
   $("verdict").focus({preventScroll:true});
   $("feedback").querySelector(".result-banner").scrollIntoView({block:"nearest"});
 });
+function openPracticeReview(value) {
+  const target = value === "wrong" ? practiceSetQuestions().find(q => !isCorrect(q, responseTo(q))) : practiceSetQuestions()[0];
+  filter = value;
+  $("filter").value = value;
+  go(target?.number);
+}
+
+$("practice-review-all").addEventListener("click", () => openPracticeReview("all"));
+$("practice-review-wrong").addEventListener("click", () => openPracticeReview("wrong"));
+$("practice-retry").addEventListener("click", () => {
+  const scope = practiceScope();
+  const missed = practiceMissed();
+  if (retryingPractice || !missed.length || !scope.every(originalResponse)) return;
+  const answers = practiceRetryAnswers() ?? {};
+  const next = missed.find(q => !/^[A-D]$/.test(answers[practiceQuestionId(q)] ?? ""));
+  if (!next) practiceRetries.set(practiceScopeKey(), {});
+  else if (!practiceRetries.has(practiceScopeKey())) practiceRetries.set(practiceScopeKey(), answers);
+  retryingPractice = true;
+  filter = "all";
+  $("filter").value = filter;
+  go((next ?? missed[0]).number);
+});
+$("practice-retry-back").addEventListener("click", () => {
+  retryingPractice = false;
+  changeFilter("all");
+  $("practice-result-title").focus();
+});
 $("reset").addEventListener("click", () => {
-  const title = topic === "all" ? deck().title : "Nhóm " + topic + " của " + deck().title;
-  if (!confirm("Xóa câu đã làm và đánh dấu của " + title + "?")) return;
-  for (const q of practiceSetQuestions()) {
-    delete state[q.source].responses[q.id];
-    state[q.source].marks.delete(q.id);
+  if (retryingPractice) {
+    if (!confirm("Bắt đầu lại lượt luyện câu sai này?")) return;
+    practiceRetries.set(practiceScopeKey(), {});
+  } else {
+    const title = topic === "all" ? deck().title : "Nhóm " + topic + " của " + deck().title;
+    if (!confirm("Xóa câu đã làm và đánh dấu của " + title + "?")) return;
+    for (const q of practiceScope()) {
+      delete state[q.source].responses[q.id];
+      state[q.source].marks.delete(q.id);
+    }
+    practiceRetries.delete(practiceScopeKey());
+    practiceRetries.delete(deck().route + "/all");
+    if (topic === "all") {
+      for (let group = 1; group <= practiceTopics.length; group++) practiceRetries.delete(deck().route + "/" + group);
+    }
   }
   changeFilter("all");
 });
@@ -776,7 +882,6 @@ render();
   ).map(([id]) => id);
   const isObject = value => value !== null && typeof value === "object";
   const emptyScreen = () => ({attempt:null, prefs:null, retry:null});
-  const scoreFormat = new Intl.NumberFormat("vi-VN", {minimumFractionDigits:1, maximumFractionDigits:1});
   const reviewLabels = {all:"Tất cả", missed:"Sai và bỏ trống", correct:"Đúng", wrong:"Sai", blank:"Bỏ trống"};
   let saved = restore();
   let reviewFilter = "all";
