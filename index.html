@@ -19,7 +19,7 @@
 
 .mode-nav{display:flex;gap:5px;align-items:center}.mode-nav a{padding:7px 12px;border-radius:9px;color:#e2ece6;text-decoration:none;font-size:.86rem;font-weight:670;white-space:nowrap}.mode-nav a[aria-current=page]{background:#d8f1aa;color:var(--dark)}.mode-nav a:hover:not([aria-current=page]){background:#285047}
 .exam-shell{max-width:1216px;margin:auto;padding:38px 32px 60px}.exam-setup{max-width:700px;margin:0 auto}.exam-setup h1,.exam-shell .head h1{letter-spacing:-.05em}.exam-setup .hint{margin:10px 0 24px}.exam-form{display:grid;gap:20px}.exam-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.exam-form label.field{display:grid;gap:5px;font-weight:650;font-size:.89rem}.exam-fields .pool{grid-column:1/-1}.exam-form input[type=number],.exam-form select{width:100%;border:1px solid #cfdacf;border-radius:9px;background:#fff;color:var(--dark);padding:10px 11px;font:inherit}.exam-form input:focus-visible{outline:3px solid #328a6c;outline-offset:3px}.exam-toggles{display:flex;gap:8px 18px;flex-wrap:wrap}.exam-toggles label{display:flex;align-items:center;gap:6px;font-size:.87rem;font-weight:580}.exam-toggles input{width:17px;height:17px;accent-color:var(--green)}.exam-form .primary{justify-self:start}.exam-field-note{font-size:.77rem;color:var(--muted);min-height:1rem}.exam-error{margin:0;color:#853823;font-size:.87rem}
-.test-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}.test-side{position:sticky;top:16px;display:grid;gap:13px}.test-side .numbers{max-height:240px}.test-card .actions{justify-content:space-between}.test-card>.feedback{margin-bottom:4px}.test-score{display:flex;flex-wrap:wrap;gap:7px 18px;margin:0 0 18px;padding:13px 16px;border:1px solid #cfe3d0;border-radius:11px;background:#eaf4e9;color:var(--dark);font-size:.9rem}.test-score strong{font-weight:790}.timer{display:flex;align-items:center;gap:8px;line-height:1.2;border-radius:10px;background:#eaf4e9;color:#184d3d;padding:8px 11px;font-weight:740;font-size:.83rem;white-space:nowrap}.timer output{font-variant-numeric:tabular-nums;font-size:1.23rem}.timer[data-urgent=true]{background:#fff1e8;color:#853823}.num[data-state=filled]{background:#eaf4e9;border-color:#b4ccba;color:#24513f}.test-review{max-width:180px}.test-submit{width:100%;margin-top:13px}.test-side .meter-label{margin-bottom:8px}.test-header{margin-bottom:10px;align-items:center}
+.test-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}.test-side{position:sticky;top:16px;display:grid;gap:13px}.test-side .numbers{max-height:240px}.test-card .actions{justify-content:space-between}.test-card>.feedback{margin-bottom:4px}.timer{display:flex;align-items:center;gap:8px;line-height:1.2;border-radius:10px;background:#eaf4e9;color:#184d3d;padding:8px 11px;font-weight:740;font-size:.83rem;white-space:nowrap}.timer output{font-variant-numeric:tabular-nums;font-size:1.23rem}.timer[data-urgent=true]{background:#fff1e8;color:#853823}.num[data-state=filled]{background:#eaf4e9;border-color:#b4ccba;color:#24513f}.test-submit{width:100%;margin-top:13px}.test-side .meter-label{margin-bottom:8px}.test-header{margin-bottom:10px;align-items:center}
 @media(max-width:800px){.exam-shell{padding-inline:18px}.test-layout{grid-template-columns:minmax(0,1fr) 190px;gap:14px}.test-side .numbers{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:640px){.exam-shell{padding-block:20px 34px}.test-layout{display:flex;flex-direction:column}.test-layout>*{width:100%}.test-side{position:static}.test-side .numbers{grid-template-columns:repeat(8,minmax(0,1fr))}.mode-nav a{font-size:.76rem;padding:6px 8px}.top-inner{gap:7px}.brand{gap:7px;font-size:.81rem}.mark{width:27px;height:27px;font-size:14px}.timer{font-size:.72rem}.timer output{font-size:1rem}}
 
@@ -154,6 +154,38 @@
 .book-drill summary{cursor:pointer;font-weight:680;color:#155d4b}
 .book-actions{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:760px){.home-shell{padding:20px 16px 38px}.home-hero{grid-template-columns:1fr}.home-grid{grid-template-columns:1fr}}
+.result-card{display:grid;grid-template-columns:minmax(160px,.7fr) minmax(0,2fr);gap:28px;margin-bottom:28px;padding:clamp(18px,3vw,34px);border:1px solid #c9ddce;border-radius:18px;background:#eaf4e9;color:var(--dark)}
+.result-metric{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0}
+.result-metric>span{font-weight:710;color:#355c4f}
+.result-score{display:flex;align-items:baseline;gap:6px}
+.result-score strong{font-size:clamp(2.6rem,6vw,4rem);line-height:1.05;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.result-score span{font-size:1.05rem;color:#355c4f}
+.result-meter{width:min(100%,14rem);height:9px;margin-top:9px;appearance:none;border:none;border-radius:100px;overflow:hidden;background:#cbded1;color:#22725b}
+.result-meter::-webkit-progress-bar{background:#cbded1}.result-meter::-webkit-progress-value{background:#22725b}.result-meter::-moz-progress-bar{background:#22725b}
+.result-summary h1{margin:0 0 5px}.result-summary>p{margin:0 0 13px;color:#355c4f}
+.result-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.result-stats div{border-radius:10px;padding:8px 10px;background:#fff}
+.result-stats dt{font-size:.82rem;color:#4c635a}.result-stats dd{margin:0;font-weight:800;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.result-stats .correct dd{color:#16634a}.result-stats .wrong dd{color:#a13238}
+.result-actions,.review-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.result-breakdown{margin:-14px 0 27px}
+.review-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px}
+.review-heading h2{margin:0}
+.review-filters .button{font-size:.85rem;min-height:38px;padding:6px 10px}
+.review-filters [aria-pressed=true]{background:#155d4b;border-color:#155d4b;color:#fff}.review-filters [aria-pressed=true]:hover{background:#123e34}
+.review-list{display:grid;gap:8px}
+.review-item{border:1px solid var(--line);border-radius:12px;background:white}
+.review-item>summary{cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:11px 14px;list-style:none}
+.review-item>summary::-webkit-details-marker{display:none}
+.review-number{color:#355c4f;font-weight:730;white-space:nowrap}
+.review-number::before{content:"+";display:inline-block;width:1em}.review-item[open] .review-number::before{content:"−"}
+.review-prompt{white-space:pre-line;overflow-wrap:anywhere}
+.review-state{padding:2px 7px;font-size:.78rem;font-weight:750;border-radius:8px;color:#4c635a;background:#eef2ed;white-space:nowrap}
+.review-state[data-status=correct]{background:#dcf2e2;color:#155e46}.review-state[data-status=wrong]{background:#ffe3e5;color:#92282e}
+.review-detail{padding:5px 14px 14px}
+.review-detail .option:disabled{opacity:1}
+.review-empty{margin:0;padding:20px;border:1px dashed var(--line);border-radius:12px}
+@media(max-width:640px){.result-card{grid-template-columns:1fr;gap:14px}.result-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.review-item>summary{grid-template-columns:1fr auto}.review-prompt{grid-row:2;grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -225,9 +257,8 @@
     <div class="head test-header">
       <div><h1 id="exam-title">Thi thử</h1><p id="exam-caption"></p></div>
       <div class="timer" id="exam-timer">Còn lại <output id="exam-clock" aria-label="Thời gian còn lại">00:00</output></div>
-      <button class="button primary" type="button" id="new-exam" hidden>Tạo đề mới</button>
+      <button class="button" type="button" id="retry-back" hidden>Về kết quả ban đầu</button>
     </div>
-    <div class="test-score" id="exam-score" role="status" hidden></div>
     <div class="test-layout">
       <article id="test-card" class="work test-card">
         <div class="question-meta"><span id="exam-position"></span><span id="exam-topic" class="topic-pill" hidden></span><span id="exam-pdf-source" class="pdf-source" hidden></span></div>
@@ -237,18 +268,10 @@
           <button class="button" id="exam-back" type="button">← Câu trước</button>
           <button class="button" id="exam-next" type="button">Câu tiếp →</button>
         </div>
-        <section class="feedback" id="exam-feedback" hidden>
-          <div class="result-banner"><span class="result-mark" aria-hidden="true"></span><div><h3 id="exam-verdict"></h3><p></p></div></div>
-          <p id="exam-warning" class="warning" hidden>⚠ Câu này có điểm cần đối chiếu.</p>
-          <p class="study-note" hidden></p><details id="exam-details" open><summary>Giải thích từng phương án</summary><ul id="exam-rationales"></ul></details>
-        </section>
       </article>
       <aside class="test-side">
         <section class="side-card">
           <div class="grid-head"><h2>Danh sách câu</h2></div>
-          <label class="filter test-review" id="review-filter-label" hidden>Hiển thị
-            <select id="review-filter"><option value="all">Tất cả câu</option><option value="missed">Câu trả lời sai</option><option value="blank">Câu bỏ trống</option></select>
-          </label>
           <p class="meter-label" id="exam-meter"></p>
           <div class="numbers" id="exam-numbers"></div>
           <button class="button primary test-submit" type="button" id="submit-exam">Nộp bài</button>
@@ -256,6 +279,52 @@
       </aside>
     </div>
   </div>
+  <div id="exam-result" hidden>
+    <section class="result-card" aria-labelledby="result-title">
+      <div class="result-metric"><span>Điểm bài làm</span><div class="result-score"><strong id="result-score"></strong><span>/ 10</span></div><progress id="result-meter" class="result-meter" max="10" aria-label="Điểm trên thang 10"></progress></div>
+      <div class="result-summary">
+        <h1 id="result-title" tabindex="-1">Kết quả</h1>
+        <p id="result-caption"></p>
+        <dl class="result-stats">
+          <div class="correct"><dt>Đúng</dt><dd id="result-correct"></dd></div>
+          <div class="wrong"><dt>Sai</dt><dd id="result-wrong"></dd></div>
+          <div><dt>Bỏ trống</dt><dd id="result-blank"></dd></div>
+          <div><dt>Thời gian làm</dt><dd id="result-duration"></dd></div>
+        </dl>
+        <div class="result-actions">
+          <button class="button primary" type="button" id="retry-missed" hidden>Luyện lại câu sai</button>
+          <button class="button" type="button" id="repeat-exam">Làm lại đề này</button>
+          <button class="button" type="button" id="new-exam">Tạo đề mới</button>
+          <button class="button" type="button" id="retry-result-back" hidden>Về kết quả ban đầu</button>
+        </div>
+      </div>
+    </section>
+    <div class="result-breakdown" id="result-breakdown" hidden></div>
+    <section aria-labelledby="review-heading">
+      <div class="review-heading">
+        <h2 id="review-heading">Xem lại bài làm</h2>
+        <div class="review-filters" role="group" aria-label="Lọc câu đã làm">
+          <button type="button" class="button" id="review-all" aria-pressed="true">Tất cả</button>
+          <button type="button" class="button" id="review-missed" aria-pressed="false">Sai và bỏ trống</button>
+          <button type="button" class="button" id="review-correct" aria-pressed="false">Đúng</button>
+          <button type="button" class="button" id="review-wrong" aria-pressed="false">Sai</button>
+          <button type="button" class="button" id="review-blank" aria-pressed="false">Bỏ trống</button>
+        </div>
+      </div>
+      <div id="review-list" class="review-list"></div>
+      <p id="review-empty" class="review-empty" hidden>Không có câu nào trong bộ lọc này.</p>
+    </section>
+  </div>
+  <template id="review-detail">
+    <div class="review-detail">
+      <div class="options" role="group" aria-label="Các phương án và đáp án"></div>
+      <section class="feedback" aria-label="Lời giải">
+        <div class="result-banner"><span class="result-mark" aria-hidden="true"></span><div><h3></h3><p></p></div></div>
+        <p class="warning" hidden></p><p class="study-note" hidden></p>
+        <details open><summary>Giải thích từng phương án</summary><ul></ul></details>
+      </section>
+    </div>
+  </template>
 </main>
 <main id="ebook-mode" class="book-shell" tabindex="-1" hidden><header class="book-header"><div><h1>Ebook ôn CSDL</h1><p>Học theo dạng câu, xem ví dụ có lời giải rồi luyện ngay từng nhóm. Số trang PDF bên dưới giúp bạn tra lại slide.</p></div><a class="button primary book-action" href="#de-thi-that">Tạo Đề thi thật</a></header><div class="book-layout"><nav class="book-toc" aria-label="Mục lục ebook"><a class="book-chapter" href="#ebook/1"><span>01</span>ERD</a><a class="book-chapter" href="#ebook/2"><span>02</span>Phụ thuộc hàm và bao đóng</a><a class="book-chapter" href="#ebook/3"><span>03</span>Đại số quan hệ</a><a class="book-chapter" href="#ebook/4"><span>04</span>Tìm khóa và chuẩn hóa</a><a class="book-chapter" href="#ebook/5"><span>05</span>Lược đồ quan hệ và DDL</a><a class="book-chapter" href="#ebook/0"><span>+</span>Kiến thức bổ trợ</a></nav><article class="work book-content"><section class="book-section" id="chapter-1" ><p class="book-kicker">Nhóm 1</p><h2>ERD</h2><h3>Đọc hai chiều trước khi chọn sơ đồ</h3>
 <p>Với mỗi thực thể ở đầu này, hỏi có thể hoặc phải liên kết với bao nhiêu thực thể ở đầu kia. Từ <strong>có thể không</strong> đặt cận dưới 0. Từ <strong>đúng một</strong> đặt cả hai cận bằng 1. Từ <strong>nhiều</strong> đặt cận trên N.</p>
@@ -706,32 +775,39 @@ render();
     !q.excludeExam && (scope === "all" || id.startsWith(scope + ":"))
   ).map(([id]) => id);
   const isObject = value => value !== null && typeof value === "object";
-  const emptyScreen = () => ({ attempt: null, prefs: null });
+  const emptyScreen = () => ({attempt:null, prefs:null, retry:null});
+  const scoreFormat = new Intl.NumberFormat("vi-VN", {minimumFractionDigits:1, maximumFractionDigits:1});
+  const reviewLabels = {all:"Tất cả", missed:"Sai và bỏ trống", correct:"Đúng", wrong:"Sai", blank:"Bỏ trống"};
   let saved = restore();
   let reviewFilter = "all";
-  let reviewPosition = null;
   let pendingSetup = false;
+
+  function restoreAttempt(test, timed) {
+    if (!isObject(test) || !Array.isArray(test.items) || !test.items.length
+      || test.items.length > sourceById.size
+      || !test.items.every(item => isObject(item) && sourceById.has(item.id)
+        && Array.isArray(item.order) && item.order.slice().sort().join("") === letters)
+      || new Set(test.items.map(item => item.id)).size !== test.items.length
+      || (timed && !Number.isFinite(test.deadline)) || !isObject(test.answers)
+      || (test.pdfBankRevision !== pdfBankRevision && test.items.some(item => item.id.startsWith("2:")))) return null;
+    test.position = Math.min(Math.max(Number.isInteger(test.position) ? test.position : 0, 0), test.items.length - 1);
+    test.answers = Object.fromEntries(test.items.filter(item => item.order.includes(test.answers[item.id]))
+      .map(item => [item.id, test.answers[item.id]]));
+    return test;
+  }
 
   function restore() {
     try {
       const parsed = JSON.parse(localStorage.getItem(examKey) || "null");
       if (!isObject(parsed)) return emptyScreen();
-      const test = parsed.attempt;
-      if (test?.pdfBankRevision !== pdfBankRevision && test?.items?.some?.(item => item?.id?.startsWith?.("2:"))) {
-        return {attempt:null, prefs:parsed.prefs};
-      }
-      if (!isObject(test) || !Array.isArray(test.items) || !test.items.length
-        || test.items.length > sourceById.size
-        || !test.items.every(item => isObject(item) && sourceById.has(item.id)
-          && Array.isArray(item.order) && item.order.slice().sort().join("") === letters)
-        || new Set(test.items.map(item => item.id)).size !== test.items.length
-        || !Number.isFinite(test.deadline) || !isObject(test.answers)) {
-        return { attempt: null, prefs: parsed.prefs };
-      }
-      test.position = Math.min(Math.max(Number.isInteger(test.position) ? test.position : 0, 0), test.items.length - 1);
-      test.answers = Object.fromEntries(test.items.filter(item => item.order.includes(test.answers[item.id]))
-        .map(item => [item.id, test.answers[item.id]]));
-      return { attempt: test, prefs: parsed.prefs };
+      const attempt = restoreAttempt(parsed.attempt, true);
+      const retry = attempt?.finished ? restoreAttempt(parsed.retry, false) : null;
+      const parentIds = new Set(attempt?.items.map(item => item.id));
+      return {
+        attempt,
+        prefs:parsed.prefs,
+        retry:retry?.items.every(item => parentIds.has(item.id)) ? retry : null
+      };
     } catch {
       return emptyScreen();
     }
@@ -752,10 +828,13 @@ render();
     return order;
   }
 
-  const realMode = () => location.hash === "#de-thi-that";
+  const realMode = () => /^#de-thi-that(?:\/luyen-sai)?$/.test(location.hash);
+  const examRoute = () => realMode() ? "#de-thi-that" : "#thi-thu";
+  const retryMode = () => examVisible() && location.hash.endsWith("/luyen-sai") && Boolean(saved.retry);
+  const activeExam = () => retryMode() ? saved.retry : saved.attempt;
 
   function examVisible() {
-    return realMode() || location.hash === "#thi-thu";
+    return /^#(?:thi-thu|de-thi-that)(?:\/luyen-sai)?$/.test(location.hash);
   }
 
   function showMode() {
@@ -782,7 +861,8 @@ render();
       }
       $("ebook-mode").scrollIntoView({block:"start"});
     } else if (exam) {
-      if (saved.attempt?.finished && Boolean(saved.prefs?.real) !== realMode()) pendingSetup = true;
+      reviewFilter = "all";
+      if (!retryMode() && saved.attempt?.finished && Boolean(saved.prefs?.real) !== realMode()) pendingSetup = true;
       renderExam();
     } else if (practice && (practice[1] || practice[2])) {
       const index = practice[1] ? practiceSets.findIndex(set => set.route === practice[1]) : collection;
@@ -861,44 +941,53 @@ render();
       return;
     }
     $("exam-error").hidden = true;
-    saved = {
-      prefs,
-      attempt: {
-        pdfBankRevision,
-        items: queue.map(id => ({
-          id, order: prefs.mixOptions && !sourceById.get(id).fixedOrder ? shuffle([...letters]) : [...letters]
-        })),
-        position: 0,
-        answers: {},
-        deadline: Date.now() + prefs.minutes * 60000,
-        finished: null
-      }
+    const items = queue.map(id => ({
+      id, order: prefs.mixOptions && !sourceById.get(id).fixedOrder ? shuffle([...letters]) : [...letters]
+    }));
+    beginExam(prefs, items);
+  }
+
+  function makeAttempt(items, minutes) {
+    const startedAt = Date.now();
+    return {
+      pdfBankRevision, items, position:0, answers:{}, startedAt,
+      deadline:minutes === null ? null : startedAt + minutes * 60000,
+      finished:null
     };
+  }
+
+  function beginExam(prefs, items) {
+    saved = {prefs, attempt:makeAttempt(items, prefs.minutes), retry:null};
     pendingSetup = false;
     reviewFilter = "all";
-    reviewPosition = null;
     persist();
     renderExam();
     $("exam-prompt").focus();
   }
 
   function finish(reason) {
-    const test = saved.attempt;
+    const test = activeExam();
     if (!test || test.finished) return;
     test.finished = reason;
-    reviewFilter = "all";
-    reviewPosition = 0;
+    test.finishedAt = reason === "timeout" ? test.deadline : Date.now();
+    reviewFilter = test.items.some(item => examStatus(test, item) !== "correct") ? "missed" : "all";
     persist();
-    if (examVisible()) renderExam();
+    if (examVisible()) {
+      renderExam();
+      $("result-title").focus();
+    }
+  }
+
+  function formatDuration(seconds) {
+    return String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
   }
 
   function updateClock() {
-    const test = saved.attempt;
+    const test = activeExam();
     if (!test || test.finished) return false;
+    if (retryMode()) return true;
     const remaining = Math.max(0, Math.ceil((test.deadline - Date.now()) / 1000));
-    const minutes = Math.floor(remaining / 60);
-    const seconds = remaining % 60;
-    $("exam-clock").textContent = String(minutes).padStart(2,"0") + ":" + String(seconds).padStart(2,"0");
+    $("exam-clock").textContent = formatDuration(remaining);
     $("exam-timer").dataset.urgent = String(remaining <= 60);
     if (remaining === 0) {
       finish("timeout");
@@ -907,50 +996,36 @@ render();
     return true;
   }
 
-  function examStatus(item) {
-    const answer = saved.attempt.answers[item.id];
+  function examStatus(test, item) {
+    const answer = test.answers[item.id];
     if (!answer) return "blank";
     return isCorrect(sourceById.get(item.id), answer) ? "correct" : "wrong";
   }
 
-  function shownItems() {
-    return saved.attempt.items.map((item, index) => ({item,index})).filter(({item}) => {
-      if (!saved.attempt.finished || reviewFilter === "all") return true;
-      return examStatus(item) === (reviewFilter === "missed" ? "wrong" : "blank");
-    });
-  }
-
   function goTo(index, focus = true) {
-    if (!saved.attempt.finished) {
-      if (!updateClock()) return;
-      saved.attempt.position = index;
-      persist();
-    } else {
-      reviewPosition = index;
-    }
+    if (!updateClock()) return;
+    activeExam().position = index;
+    persist();
     renderExam();
     if (focus) $("exam-prompt").focus();
   }
 
-  function renderNavigation(list, position, test) {
+  function renderNavigation(test) {
     const grid = $("exam-numbers");
     const offset = grid.scrollTop;
-    grid.replaceChildren(...list.map(({item,index}) => {
+    grid.replaceChildren(...test.items.map((item, index) => {
       const el = button(String(index + 1), "num", () => goTo(index));
-      const status = examStatus(item);
-      if (index === position) el.setAttribute("aria-current", "true");
-      if (status !== "blank") el.dataset.state = test.finished ? status : "filled";
-      let statusLabel = "chưa chọn";
-      if (status !== "blank") statusLabel = test.finished ? (status === "correct" ? "đúng" : "sai") : "đã chọn";
-      el.setAttribute("aria-label", "Câu " + (index + 1) + ", " + statusLabel);
+      if (index === test.position) el.setAttribute("aria-current", "true");
+      if (test.answers[item.id]) el.dataset.state = "filled";
+      el.setAttribute("aria-label", "Câu " + (index + 1) + (test.answers[item.id] ? ", đã chọn" : ", chưa chọn"));
       return el;
     }));
     grid.scrollTop = offset;
   }
 
-  function renderItems(item, q, test) {
+  function examOptions(test, item, q) {
     const picked = test.answers[item.id];
-    $("exam-options").replaceChildren(...item.order.map((original, index) => {
+    return item.order.map((original, index) => {
       const el = button("", "option", () => {
         if (!updateClock()) return;
         test.answers[item.id] = original;
@@ -969,95 +1044,175 @@ render();
       el.append(marker, label);
       if (test.finished) gradeChoice(el, original, q, picked);
       return el;
-    }));
+    });
+  }
 
-    $("exam-feedback").hidden = !test.finished;
-    if (test.finished) renderFeedback($("exam-feedback"), q, item.order, picked);
+  function renderActiveExam(test) {
+    const {position, items} = test;
+    const item = items[position];
+    const q = sourceById.get(item.id);
+    const retry = retryMode();
+    $("exam-title").textContent = retry ? "Luyện lại câu sai" : saved.prefs?.real ? "Đề thi thật" : "Thi thử";
+    $("exam-caption").textContent = retry ? items.length + " câu · Không giới hạn thời gian"
+      : items.length + " câu" + (saved.prefs?.minutes ? " · " + saved.prefs.minutes + " phút" : "");
+    $("exam-timer").hidden = retry;
+    $("retry-back").hidden = !retry;
+    $("exam-meter").textContent = Object.keys(test.answers).length + "/" + items.length + " câu đã chọn";
+    $("exam-position").textContent = "Câu " + (position + 1) + " / " + items.length;
+    $("exam-pdf-source").hidden = !q.sourcePage;
+    $("exam-pdf-source").textContent = q.sourcePage ? "PDF · tr. " + q.sourcePage : "";
+    $("exam-topic").hidden = false;
+    $("exam-topic").textContent = topicText(q.topic);
+    $("exam-prompt").textContent = q.prompt;
+    $("exam-options").replaceChildren(...examOptions(test, item, q));
+    $("exam-back").disabled = position === 0;
+    $("exam-next").disabled = position === items.length - 1;
+    $("exam-back").onclick = () => goTo(position - 1);
+    $("exam-next").onclick = () => goTo(position + 1);
+    renderNavigation(test);
+  }
+
+  function reviewRow(test, item, index, status) {
+    const q = sourceById.get(item.id);
+    const row = document.createElement("details");
+    row.className = "review-item";
+    const summary = document.createElement("summary");
+    const number = document.createElement("span");
+    number.className = "review-number";
+    number.textContent = "Câu " + (index + 1);
+    const prompt = document.createElement("span");
+    prompt.className = "review-prompt";
+    prompt.textContent = q.prompt;
+    const label = document.createElement("span");
+    label.className = "review-state";
+    label.dataset.status = status;
+    label.textContent = reviewLabels[status];
+    summary.append(number, prompt, label);
+    row.append(summary);
+    let rendered = false;
+    row.addEventListener("toggle", () => {
+      if (!row.open || rendered) return;
+      const panel = $("review-detail").content.cloneNode(true);
+      panel.querySelector(".options").replaceChildren(...examOptions(test, item, q));
+      renderFeedback(panel.querySelector(".feedback"), q, item.order, test.answers[item.id]);
+      row.append(panel);
+      rendered = true;
+    });
+    return row;
+  }
+
+  function renderReview(test) {
+    const rows = test.items.map((item, index) => ({item,index,status:examStatus(test, item)}));
+    const counts = {all:rows.length, missed:0, correct:0, wrong:0, blank:0};
+    for (const {status} of rows) counts[status]++;
+    counts.missed = counts.wrong + counts.blank;
+    for (const [key,label] of Object.entries(reviewLabels)) {
+      const control = $("review-" + key);
+      control.textContent = label + " (" + counts[key] + ")";
+      control.setAttribute("aria-pressed", String(key === reviewFilter));
+    }
+    const filtered = rows.filter(({status}) => reviewFilter === "all" || reviewFilter === status
+      || (reviewFilter === "missed" && status !== "correct"));
+    $("review-list").replaceChildren(...filtered.map(({item,index,status}) => reviewRow(test, item, index, status)));
+    $("review-empty").hidden = filtered.length > 0;
+    return counts;
+  }
+
+  function renderResult(test) {
+    const counts = renderReview(test);
+    const retry = retryMode();
+    const points = counts.correct * 10 / counts.all;
+    $("result-title").textContent = retry ? "Kết quả luyện lại" : saved.prefs?.real ? "Kết quả Đề thi thật" : "Kết quả bài thi";
+    const source = {all:"Toàn bộ ngân hàng",0:"Đề 01",1:"Đề 02",2:"Ngân hàng trắc nghiệm"}[saved.prefs?.scope];
+    $("result-caption").textContent = [
+      retry || saved.prefs?.real ? "" : source,
+      counts.all + " câu",
+      test.finished === "timeout" ? "Hết giờ, hệ thống đã tự nộp bài." : ""
+    ].filter(Boolean).join(" · ");
+    $("result-score").textContent = scoreFormat.format(points);
+    $("result-meter").value = points;
+    $("result-correct").textContent = counts.correct;
+    $("result-wrong").textContent = counts.wrong;
+    $("result-blank").textContent = counts.blank;
+
+    const start = test.startedAt ?? (retry ? NaN : test.deadline - saved.prefs?.minutes * 60000);
+    const end = test.finishedAt ?? (test.finished === "timeout" ? test.deadline : NaN);
+    const elapsed = Number.isFinite(start) && Number.isFinite(end) ? formatDuration(Math.max(0, Math.floor((end - start) / 1000))) : "—";
+    $("result-duration").textContent = elapsed;
+
+    const runningRetry = !retry && saved.retry && !saved.retry.finished;
+    $("retry-missed").hidden = counts.wrong === 0;
+    $("retry-missed").textContent = runningRetry ? "Tiếp tục luyện câu sai" : "Luyện lại " + counts.wrong + " câu sai";
+    $("repeat-exam").hidden = retry;
+    $("new-exam").hidden = retry;
+    $("retry-result-back").hidden = !retry;
+    $("result-breakdown").hidden = retry || !saved.prefs?.real;
+    if (!retry && saved.prefs?.real) {
+      const groups = document.createElement("ul");
+      groups.className = "exam-group-score";
+      groups.setAttribute("aria-label", "Kết quả theo nhóm");
+      for (let i = 0; i < blueprint.length; i++) {
+        const items = test.items.filter(item => sourceById.get(item.id).topic === i + 1);
+        const passed = items.filter(item => examStatus(test, item) === "correct").length;
+        const line = document.createElement("li");
+        line.textContent = "Nhóm " + (i + 1) + ": " + passed + "/" + items.length;
+        groups.append(line);
+      }
+      $("result-breakdown").replaceChildren(groups);
+    }
   }
 
   function renderExam() {
-    const test = saved.attempt;
-    const setup = !test || (pendingSetup && test.finished);
+    const test = activeExam();
+    const setup = !test || (!retryMode() && pendingSetup && test.finished);
     $("exam-setup").hidden = !setup;
-    $("exam-attempt").hidden = Boolean(setup);
-    $("previous-result").hidden = !test?.finished;
-    if (setup) {
-      renderSetup();
-      return;
+    $("exam-attempt").hidden = Boolean(setup || test?.finished);
+    $("exam-result").hidden = Boolean(setup || !test?.finished);
+    $("previous-result").hidden = !saved.attempt?.finished;
+    if (setup) renderSetup();
+    else if (test.finished) renderResult(test);
+    else if (updateClock()) renderActiveExam(test);
+  }
+
+  function startRetry() {
+    const test = activeExam();
+    if (!test?.finished) return;
+    if (retryMode() || !saved.retry || saved.retry.finished) {
+      const wrong = test.items.filter(item => examStatus(test, item) === "wrong");
+      if (!wrong.length) return;
+      saved.retry = makeAttempt(wrong, null);
+      persist();
     }
-    if (!test.finished && !updateClock()) return;
+    pendingSetup = false;
+    reviewFilter = "all";
+    if (!retryMode()) location.hash = examRoute() + "/luyen-sai";
+    renderExam();
+    $("exam-prompt").focus();
+  }
 
-    const checked = Object.keys(test.answers).length;
-    const total = test.items.length;
-    const list = shownItems();
-    const target = test.finished ? reviewPosition : test.position;
-    const position = list.some(row => row.index === target) ? target : list[0]?.index;
-    const item = test.items[position];
-    const q = item ? sourceById.get(item.id) : null;
-    const sourceLabel = {all:"Toàn bộ ngân hàng",0:"Đề 01",1:"Đề 02",2:"Ngân hàng trắc nghiệm",real:"Đề thi thật"}[saved.prefs?.scope] ?? "Đề luyện";
-    $("exam-title").textContent = test.finished ? "Kết quả" : saved.prefs?.real ? "Đề thi thật" : "Thi thử";
-    $("exam-caption").textContent = sourceLabel + " · " + total + " câu"
-      + (saved.prefs?.minutes ? " · " + saved.prefs.minutes + " phút" : "");
-    $("exam-timer").hidden = Boolean(test.finished);
-    $("new-exam").hidden = !test.finished;
-    $("exam-score").hidden = !test.finished;
-    $("review-filter-label").hidden = !test.finished;
-    $("review-filter").value = reviewFilter;
-    $("submit-exam").hidden = Boolean(test.finished);
-    $("exam-meter").textContent = checked + "/" + total + " câu đã chọn";
-    $("exam-position").textContent = item ? "Câu " + (position + 1) + " / " + total : "";
-    $("exam-pdf-source").hidden = !q?.sourcePage;
-    $("exam-pdf-source").textContent = q?.sourcePage ? "PDF · tr. " + q.sourcePage : "";
-    $("exam-topic").hidden = !q;
-    $("exam-topic").textContent = q ? topicText(q.topic) : "";
-    $("exam-prompt").textContent = q?.prompt ?? "Không có câu nào trong bộ lọc này.";
-    $("exam-options").hidden = !item;
-    const at = list.findIndex(row => row.index === position);
-    $("exam-back").disabled = at <= 0;
-    $("exam-next").disabled = at < 0 || at === list.length - 1;
-    renderNavigation(list, position, test);
-
-    if (test.finished) {
-      const correct = test.items.filter(value => examStatus(value) === "correct").length;
-      const score = document.createElement("strong");
-      score.textContent = correct + "/" + total + " đúng · " + Math.round(correct * 100 / total) + "%";
-      const other = document.createElement("span");
-      other.textContent = (checked - correct) + " sai · " + (total - checked) + " bỏ trống";
-      $("exam-score").replaceChildren(score, other);
-      if (saved.prefs?.real) {
-        const groups = document.createElement("ul");
-        groups.className = "exam-group-score";
-        groups.setAttribute("aria-label", "Kết quả theo nhóm");
-        for (let i = 0; i < blueprint.length; i++) {
-          const items = test.items.filter(value => sourceById.get(value.id).topic === i + 1);
-          const passed = items.filter(value => examStatus(value) === "correct").length;
-          const line = document.createElement("li");
-          line.textContent = "Nhóm " + (i + 1) + ": " + passed + "/" + items.length;
-          groups.append(line);
-        }
-        $("exam-score").append(groups);
-      }
-      if (test.finished === "timeout") {
-        const note = document.createElement("span");
-        note.textContent = "Hết giờ, hệ thống đã tự nộp bài.";
-        $("exam-score").append(note);
-      }
-    }
-    if (item) renderItems(item, q, test);
-    else $("exam-feedback").hidden = true;
-
-    $("exam-back").onclick = () => goTo(list[at - 1].index);
-    $("exam-next").onclick = () => goTo(list[at + 1].index);
+  function backFromRetry() {
+    pendingSetup = false;
+    location.hash = examRoute();
+    renderExam();
+    $("result-title").focus();
   }
 
   $("exam-form").addEventListener("submit", newAttempt);
   $("exam-pool").addEventListener("change", updateLimit);
   $("submit-exam").addEventListener("click", () => {
     if (!updateClock()) return;
-    const test = saved.attempt;
+    const test = activeExam();
     const missing = test.items.length - Object.keys(test.answers).length;
     if (!confirm(missing ? "Còn " + missing + " câu chưa trả lời. Bạn muốn nộp bài?" : "Bạn muốn nộp bài?")) return;
     if (updateClock()) finish("manual");
+  });
+  $("retry-missed").addEventListener("click", startRetry);
+  $("retry-back").addEventListener("click", backFromRetry);
+  $("retry-result-back").addEventListener("click", backFromRetry);
+  $("repeat-exam").addEventListener("click", () => {
+    if (saved.attempt?.finished && Number.isFinite(saved.prefs?.minutes)) {
+      beginExam(saved.prefs, saved.attempt.items);
+    }
   });
   $("new-exam").addEventListener("click", () => {
     pendingSetup = true;
@@ -1068,12 +1223,15 @@ render();
   $("previous-result").addEventListener("click", () => {
     pendingSetup = false;
     renderExam();
+    $("result-title").focus();
   });
-  $("review-filter").addEventListener("change", event => {
-    reviewFilter = event.target.value;
-    reviewPosition = null;
-    renderExam();
-  });
+  for (const key of Object.keys(reviewLabels)) {
+    $("review-" + key).addEventListener("click", () => {
+      reviewFilter = key;
+      const test = activeExam();
+      if (test?.finished) renderReview(test);
+    });
+  }
   window.addEventListener("hashchange", showMode);
   window.addEventListener("storage", event => {
     if (event.key !== examKey) return;
