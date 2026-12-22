@@ -534,7 +534,7 @@ function render() {
   renderSidebar(list);
   if (!storageAvailable) $("storage-hint").textContent = "Trình duyệt đang chặn lưu tiến độ. Hai đề cũ dùng đáp án Azota.";
   $("deck-title").textContent = deck().title;
-  $("subtitle").textContent = topic === "all" ? deck().questions.length + " câu có giải thích từng phương án"
+  $("subtitle").textContent = topic === "all" ? deck().questions.length + (collection === 0 ? " câu có giải thích từng phương án" : " câu có giải thích theo câu")
     : "Nhóm " + topic + " · " + practiceTopics[topic - 1] + " · " + practiceSetQuestions().length + " câu";
   $("question").hidden = !q;
   $("empty").hidden = Boolean(q);
