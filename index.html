@@ -189,11 +189,20 @@
 .practice-result .result-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 .practice-result h2{margin:0 0 7px}
 .practice-retry-nav{margin:0 0 14px}
+.exam-style{display:flex;flex-wrap:wrap;gap:8px 17px;margin:0;padding:10px 13px;border:1px solid var(--line);border-radius:12px}
+.exam-style legend{font-weight:720;padding:0 4px}.exam-style label{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px}.exam-style small{color:var(--muted)}
+.attempt-history{list-style:none;display:grid;gap:10px;margin:0;padding:0}
+.attempt-history a{display:flex;justify-content:space-between;gap:14px;align-items:center;color:var(--dark);text-decoration:none;padding:13px 17px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.attempt-history a:hover{border-color:var(--green)}.attempt-history h2{font-size:1rem;margin:0}.attempt-history p{margin:4px 0 0;color:var(--muted)}
+.attempt-history strong{white-space:nowrap;color:var(--green);font-size:1.15rem}
+.submit-dialog{max-width:min(420px,calc(100% - 28px));border:1px solid var(--line);border-radius:16px;padding:21px;color:var(--dark)}
+.submit-dialog h2{margin:0}.submit-dialog::backdrop{background:#102e2a85}
+#active-feedback .review-detail{padding:0;margin-top:14px}
 </style>
 </head>
 <body>
 <a class="skip-link" id="skip-content" href="#home-mode">Đến nội dung chính</a>
-<header class="top"><div class="top-inner"><div class="brand"><span class="mark" aria-hidden="true">▤</span>Ôn Cơ sở dữ liệu</div><nav class="mode-nav" aria-label="Điều hướng chính"><a id="mode-home" href="#trang-chu" aria-current="page">Trang chủ</a><a id="mode-practice" href="#luyen">Luyện câu</a><a id="mode-exam" href="#thi-thu">Tạo đề</a><a id="mode-real" href="#de-thi-that">Đề thi thật</a><a id="mode-book" href="#ebook/1">Ebook</a></nav></div></header>
+<header class="top"><div class="top-inner"><div class="brand"><span class="mark" aria-hidden="true">▤</span>Ôn Cơ sở dữ liệu</div><nav class="mode-nav" aria-label="Điều hướng chính"><a id="mode-home" href="#trang-chu" aria-current="page">Trang chủ</a><a id="mode-practice" href="#luyen">Luyện câu</a><a id="mode-exam" href="#thi-thu">Tạo đề</a><a id="mode-real" href="#de-thi-that">Đề thi thật</a><a id="mode-book" href="#ebook/1">Ebook</a><a id="mode-history" href="#lich-su">Lịch sử</a></nav></div></header>
 <main class="home-shell" id="home-mode" tabindex="-1">
   <section class="home-hero" aria-labelledby="home-title">
     <div>
@@ -253,6 +262,11 @@
 </main>
 </div>
 
+<main id="history-mode" class="exam-shell" tabindex="-1" hidden>
+  <div class="head"><div><h1>Lịch sử làm bài</h1><p id="history-count"></p></div><a class="button book-action" href="#thi-thu">Tạo đề</a></div>
+  <p id="history-empty" class="review-empty" hidden>Chưa có bài đã nộp trong trình duyệt này.</p>
+  <ul id="history-list" class="attempt-history" aria-label="Các lượt đã hoàn thành"></ul>
+</main>
 <main id="exam-mode" class="exam-shell" aria-label="Tạo đề và thi thử" tabindex="-1" hidden>
   <div id="exam-setup" class="exam-setup" hidden>
     <h1 id="setup-title">Tạo đề</h1>
@@ -260,10 +274,14 @@
     <form id="exam-form" class="work exam-form">
       <div class="exam-format-group"><a id="format-custom" class="button book-action" href="#thi-thu">Đề tự chọn</a><a id="format-real" class="button book-action" href="#de-thi-that">Đề thi thật</a></div>
       <div id="exam-blueprint" hidden><ul class="blueprint" aria-label="Cấu trúc đề 30 câu"><li><span>1. Lược đồ ERD</span><strong>5 câu</strong></li><li><span>2. Phụ thuộc hàm và bao đóng</span><strong>10 câu</strong></li><li><span>3. Đại số quan hệ</span><strong>5 câu</strong></li><li><span>4. Tìm khóa và chuẩn hóa</span><strong>5 câu</strong></li><li><span>5. Lược đồ quan hệ và DDL</span><strong>5 câu</strong></li></ul></div>
+      <fieldset class="exam-style" id="exam-style"><legend>Chế độ làm bài</legend>
+        <label><input type="radio" name="exam-style" id="style-timed" checked> Thi thử <small>Chấm sau khi nộp</small></label>
+        <label><input type="radio" name="exam-style" id="style-practice"> Luyện tập <small>Giải thích từng câu, không giới hạn giờ</small></label>
+      </fieldset>
       <div class="exam-fields">
         <label class="field pool" id="exam-source-field">Nguồn câu hỏi<select id="exam-pool"><option value="all">Toàn bộ ngân hàng</option><option value="0">Đề 01</option><option value="1">Đề 02</option><option value="2">Ngân hàng trắc nghiệm</option></select></label>
         <label class="field" id="exam-count-field">Số câu<input type="number" id="exam-count" min="1" step="1" value="30" aria-describedby="exam-limit" required><span id="exam-limit" class="exam-field-note"></span></label>
-        <label class="field">Thời gian (phút)<input type="number" id="exam-minutes" min="1" max="180" step="1" value="30" required><span class="exam-field-note">Từ 1 đến 180 phút</span></label>
+        <label class="field" id="exam-minutes-field">Thời gian (phút)<input type="number" id="exam-minutes" min="1" max="180" step="1" value="30" required><span class="exam-field-note">Từ 1 đến 180 phút</span></label>
       </div>
       <div class="exam-toggles">
         <label><input type="checkbox" id="shuffle-questions" checked>Trộn câu hỏi</label>
@@ -278,9 +296,10 @@
     <div class="head test-header">
       <div><h1 id="exam-title">Thi thử</h1><p id="exam-caption"></p></div>
       <div class="timer" id="exam-timer">Còn lại <output id="exam-clock" aria-label="Thời gian còn lại">00:00</output></div>
-      <button class="button" type="button" id="retry-back" hidden>Về kết quả ban đầu</button>
+      <button class="button" type="button" id="pause-practice" hidden>Tạm dừng</button><button class="button" type="button" id="retry-back" hidden>Về kết quả ban đầu</button>
     </div>
-    <div class="test-layout">
+    <section id="paused-practice" class="review-empty" hidden><h2>Đã tạm dừng</h2><p>Đáp án và vị trí câu hỏi đã được lưu trong trình duyệt này.</p><button class="button primary" type="button" id="resume-practice">Tiếp tục làm bài</button></section>
+    <div class="test-layout" id="test-layout">
       <article id="test-card" class="work test-card">
         <div class="question-meta"><span id="exam-position"></span><span id="exam-topic" class="topic-pill" hidden></span><span id="exam-pdf-source" class="pdf-source" hidden></span></div>
         <h2 id="exam-prompt" class="prompt" tabindex="-1"></h2>
@@ -289,6 +308,7 @@
           <button class="button" id="exam-back" type="button">← Câu trước</button>
           <button class="button" id="exam-next" type="button">Câu tiếp →</button>
         </div>
+        <div id="active-feedback"></div>
       </article>
       <aside class="test-side">
         <section class="side-card">
@@ -316,7 +336,7 @@
           <button class="button primary" type="button" id="retry-missed" hidden>Luyện lại câu sai</button>
           <button class="button" type="button" id="repeat-exam">Làm lại đề này</button>
           <button class="button" type="button" id="new-exam">Tạo đề mới</button>
-          <button class="button" type="button" id="retry-result-back" hidden>Về kết quả ban đầu</button>
+          <button class="button" type="button" id="retry-result-back" hidden>Về kết quả ban đầu</button><a class="button book-action" href="#lich-su">Về lịch sử</a>
         </div>
       </div>
     </section>
@@ -336,6 +356,14 @@
       <p id="review-empty" class="review-empty" hidden>Không có câu nào trong bộ lọc này.</p>
     </section>
   </div>
+  <dialog id="submit-dialog" class="submit-dialog" aria-labelledby="submit-heading">
+    <h2 id="submit-heading">Nộp bài?</h2>
+    <p id="submit-summary"></p>
+    <form method="dialog" class="result-actions">
+      <button type="submit" class="button" value="continue" autofocus>Làm tiếp</button>
+      <button type="submit" class="button primary" value="submit">Xác nhận nộp bài</button>
+    </form>
+  </dialog>
   <template id="review-detail">
     <div class="review-detail">
       <div class="options" role="group" aria-label="Các phương án và đáp án"></div>
@@ -817,6 +845,12 @@ $("check").addEventListener("click", () => {
   save();
   render();
   if (!wasComplete && !$("practice-result").hidden) {
+    const pool = practiceSetQuestions();
+    const items = pool.map(q => ({id:practiceQuestionId(q),order:[...letters]}));
+    const answers = Object.fromEntries(pool.map(q => [practiceQuestionId(q),responseTo(q)]));
+    window.dispatchEvent(new CustomEvent("practice-completed", {detail:{
+      items, answers, title:practiceScopeTitle(), retry:retryingPractice
+    }}));
     $("practice-result-title").focus();
     return;
   }
@@ -881,11 +915,12 @@ render();
     !q.excludeExam && (scope === "all" || id.startsWith(scope + ":"))
   ).map(([id]) => id);
   const isObject = value => value !== null && typeof value === "object";
-  const emptyScreen = () => ({attempt:null, prefs:null, retry:null});
+  const emptyScreen = () => ({attempt:null, prefs:null, retry:null, history:[]});
   const reviewLabels = {all:"Tất cả", missed:"Sai và bỏ trống", correct:"Đúng", wrong:"Sai", blank:"Bỏ trống"};
   let saved = restore();
   let reviewFilter = "all";
   let pendingSetup = false;
+  let submitting = null;
 
   function restoreAttempt(test, timed) {
     if (!isObject(test) || !Array.isArray(test.items) || !test.items.length
@@ -905,14 +940,11 @@ render();
     try {
       const parsed = JSON.parse(localStorage.getItem(examKey) || "null");
       if (!isObject(parsed)) return emptyScreen();
-      const attempt = restoreAttempt(parsed.attempt, true);
-      const retry = attempt?.finished ? restoreAttempt(parsed.retry, false) : null;
-      const parentIds = new Set(attempt?.items.map(item => item.id));
-      return {
-        attempt,
-        prefs:parsed.prefs,
-        retry:retry?.items.every(item => parentIds.has(item.id)) ? retry : null
-      };
+      const attempt = restoreAttempt(parsed.attempt, !parsed.prefs?.practice);
+      const retry = restoreAttempt(parsed.retry, false);
+      const history = (Array.isArray(parsed.history) ? parsed.history : []).slice(0, 30)
+        .filter(record => record?.id && record.test?.finished && restoreAttempt(record.test, false));
+      return {attempt, prefs:parsed.prefs, retry, history};
     } catch {
       return emptyScreen();
     }
@@ -933,6 +965,9 @@ render();
     return order;
   }
 
+  const historyRoute = () => location.hash.match(/^#lich-su(?:\/([a-z0-9-]+))?$/);
+  const historyRecord = () => saved.history.find(record => record.id === historyRoute()?.[1]);
+  const viewedAttempt = () => historyRoute() ? historyRecord()?.test : activeExam();
   const realMode = () => /^#de-thi-that(?:\/luyen-sai)?$/.test(location.hash);
   const examRoute = () => realMode() ? "#de-thi-that" : "#thi-thu";
   const retryMode = () => examVisible() && location.hash.endsWith("/luyen-sai") && Boolean(saved.retry);
@@ -943,21 +978,28 @@ render();
   }
 
   function showMode() {
-    const exam = examVisible();
+    const entry = historyRoute();
+    const exam = examVisible() || Boolean(historyRecord());
     const chapter = location.hash.match(/^#ebook(?:\/([0-5]))?$/);
     const practice = location.hash.match(/^#luyen(?:\/(goc|ngan-hang))?(?:\/([0-5]))?$/);
-    const home = !exam && !chapter && !practice;
+    const home = !entry && !exam && !chapter && !practice;
+    $("history-mode").hidden = !entry || exam;
     $("home-mode").hidden = !home;
     $("practice-mode").hidden = !practice;
     $("exam-mode").hidden = !exam;
     $("ebook-mode").hidden = !chapter;
-    $("skip-content").setAttribute("href", "#" + (home ? "home-mode" : practice ? "practice-content" : exam ? "exam-mode" : "ebook-mode"));
-    const page = home ? "mode-home" : chapter ? "mode-book" : realMode() ? "mode-real" : exam ? "mode-exam" : "mode-practice";
-    for (const id of ["mode-home","mode-practice","mode-exam","mode-real","mode-book"]) {
+    $("skip-content").setAttribute("href", "#" + (entry && !exam ? "history-mode" : home ? "home-mode" : practice ? "practice-content" : exam ? "exam-mode" : "ebook-mode"));
+    const page = entry ? "mode-history" : home ? "mode-home" : chapter ? "mode-book" : realMode() ? "mode-real" : exam ? "mode-exam" : "mode-practice";
+    for (const id of ["mode-home","mode-practice","mode-exam","mode-real","mode-book","mode-history"]) {
       if (id === page) $(id).setAttribute("aria-current", "page");
       else $(id).removeAttribute("aria-current");
     }
-    if (chapter) {
+    if (entry) {
+      const record = historyRecord();
+      reviewFilter = record?.test.items.some(item => examStatus(record.test, item) !== "correct") ? "missed" : "all";
+      if (exam) renderExam();
+      else renderHistory();
+    } else if (chapter) {
       const selectedChapter = chapter[1] ?? "1";
       for (let i = 0; i < topicNames.length; i++) $("chapter-" + i).hidden = String(i) !== selectedChapter;
       for (const link of document.querySelectorAll(".book-chapter")) {
@@ -991,6 +1033,10 @@ render();
     $("exam-source-field").hidden = real;
     $("exam-count-field").hidden = real;
     $("exam-count").disabled = real;
+    $("exam-style").hidden = real;
+    const practice = !real && $("style-practice").checked;
+    $("exam-minutes").disabled = practice;
+    $("exam-minutes-field").hidden = practice;
     $("format-real").setAttribute("aria-current", real ? "page" : "false");
     $("format-custom").setAttribute("aria-current", real ? "false" : "page");
   }
@@ -1010,7 +1056,9 @@ render();
       $("exam-count").value = prefs.count;
     }
     if (prefs) {
-      $("exam-minutes").value = prefs.minutes;
+      if (Number.isFinite(prefs.minutes)) $("exam-minutes").value = prefs.minutes;
+      $("style-practice").checked = Boolean(prefs.practice);
+      $("style-timed").checked = !prefs.practice;
       $("shuffle-questions").checked = prefs.mixQuestions;
       $("shuffle-options").checked = prefs.mixOptions;
     }
@@ -1022,6 +1070,7 @@ render();
     if (saved.attempt && !saved.attempt.finished) return;
     const prefs = {
       real: realMode(),
+      practice: !realMode() && $("style-practice").checked,
       scope: realMode() ? "real" : $("exam-pool").value,
       count: realMode() ? blueprint.reduce((a, b) => a + b, 0) : $("exam-count").valueAsNumber,
       minutes: $("exam-minutes").valueAsNumber,
@@ -1030,7 +1079,7 @@ render();
     };
     const ids = pool(prefs.real ? "all" : prefs.scope);
     if (!ids.length || !Number.isInteger(prefs.count) || prefs.count < 1 || prefs.count > ids.length
-        || !Number.isInteger(prefs.minutes) || prefs.minutes < 1 || prefs.minutes > 180) {
+        || (!prefs.practice && (!Number.isInteger(prefs.minutes) || prefs.minutes < 1 || prefs.minutes > 180))) {
       $("exam-error").textContent = "Kiểm tra lại số câu và số phút.";
       $("exam-error").hidden = false;
       return;
@@ -1062,7 +1111,8 @@ render();
   }
 
   function beginExam(prefs, items) {
-    saved = {prefs, attempt:makeAttempt(items, prefs.minutes), retry:null};
+    saved.prefs = prefs;
+    saved.attempt = makeAttempt(items, prefs.practice ? null : prefs.minutes);
     pendingSetup = false;
     reviewFilter = "all";
     persist();
@@ -1075,9 +1125,15 @@ render();
     if (!test || test.finished) return;
     test.finished = reason;
     test.finishedAt = reason === "timeout" ? test.deadline : Date.now();
+    if (submitting === test && $("submit-dialog").open) {
+      submitting = null;
+      $("submit-dialog").close();
+    }
+    const retry = test === saved.retry;
+    archive(test, retry ? {retry:true, title:"Luyện lại câu sai và bỏ trống"} : saved.prefs);
     reviewFilter = test.items.some(item => examStatus(test, item) !== "correct") ? "missed" : "all";
     persist();
-    if (examVisible()) {
+    if (examVisible() && !historyRoute()) {
       renderExam();
       $("result-title").focus();
     }
@@ -1090,7 +1146,7 @@ render();
   function updateClock() {
     const test = activeExam();
     if (!test || test.finished) return false;
-    if (retryMode()) return true;
+    if (test.deadline === null) return !test.pausedAt;
     const remaining = Math.max(0, Math.ceil((test.deadline - Date.now()) / 1000));
     $("exam-clock").textContent = formatDuration(remaining);
     $("exam-timer").dataset.urgent = String(remaining <= 60);
@@ -1121,7 +1177,7 @@ render();
     grid.replaceChildren(...test.items.map((item, index) => {
       const el = button(String(index + 1), "num", () => goTo(index));
       if (index === test.position) el.setAttribute("aria-current", "true");
-      if (test.answers[item.id]) el.dataset.state = "filled";
+      if (test.answers[item.id]) el.dataset.state = test.deadline === null ? examStatus(test, item) : "filled";
       el.setAttribute("aria-label", "Câu " + (index + 1) + (test.answers[item.id] ? ", đã chọn" : ", chưa chọn"));
       return el;
     }));
@@ -1130,15 +1186,17 @@ render();
 
   function examOptions(test, item, q) {
     const picked = test.answers[item.id];
+    const revealed = Boolean(test.finished || (test.deadline === null && picked));
     return item.order.map((original, index) => {
       const el = button("", "option", () => {
-        if (!updateClock()) return;
+        if (revealed || !updateClock()) return;
         test.answers[item.id] = original;
         persist();
         renderExam();
-        $("exam-options").children[index].focus();
+        if (test.deadline === null) $("active-feedback").querySelector("h3").focus();
+        else $("exam-options").children[index].focus();
       });
-      el.disabled = Boolean(test.finished);
+      el.disabled = revealed;
       el.setAttribute("aria-pressed", String(picked === original));
       const marker = document.createElement("span");
       marker.className = "letter";
@@ -1147,7 +1205,7 @@ render();
       label.className = "option-text";
       label.textContent = q.options[letters.indexOf(original)];
       el.append(marker, label);
-      if (test.finished) gradeChoice(el, original, q, picked);
+      if (revealed) gradeChoice(el, original, q, picked);
       return el;
     });
   }
@@ -1157,11 +1215,15 @@ render();
     const item = items[position];
     const q = sourceById.get(item.id);
     const retry = retryMode();
-    $("exam-title").textContent = retry ? "Luyện lại câu sai" : saved.prefs?.real ? "Đề thi thật" : "Thi thử";
-    $("exam-caption").textContent = retry ? items.length + " câu · Không giới hạn thời gian"
-      : items.length + " câu" + (saved.prefs?.minutes ? " · " + saved.prefs.minutes + " phút" : "");
-    $("exam-timer").hidden = retry;
+    const practice = test.deadline === null;
+    $("exam-title").textContent = retry ? "Luyện lại câu sai và bỏ trống" : practice ? "Luyện tập" : saved.prefs?.real ? "Đề thi thật" : "Thi thử";
+    $("exam-caption").textContent = items.length + " câu" + (practice ? " · Không giới hạn thời gian" : " · " + saved.prefs?.minutes + " phút");
+    $("exam-timer").hidden = practice;
+    $("pause-practice").hidden = !practice || Boolean(test.pausedAt);
+    $("paused-practice").hidden = !test.pausedAt;
+    $("test-layout").hidden = Boolean(test.pausedAt);
     $("retry-back").hidden = !retry;
+    if (test.pausedAt) return;
     $("exam-meter").textContent = Object.keys(test.answers).length + "/" + items.length + " câu đã chọn";
     $("exam-position").textContent = "Câu " + (position + 1) + " / " + items.length;
     $("exam-pdf-source").hidden = !q.sourcePage;
@@ -1170,6 +1232,15 @@ render();
     $("exam-topic").textContent = topicText(q.topic);
     $("exam-prompt").textContent = q.prompt;
     $("exam-options").replaceChildren(...examOptions(test, item, q));
+    $("active-feedback").replaceChildren();
+    if (practice && test.answers[item.id]) {
+      const content = $("review-detail").content.cloneNode(true);
+      content.querySelector(".options").remove();
+      const panel = content.querySelector(".feedback");
+      panel.querySelector("h3").tabIndex = -1;
+      renderFeedback(panel, q, item.order, test.answers[item.id]);
+      $("active-feedback").append(content);
+    }
     $("exam-back").disabled = position === 0;
     $("exam-next").disabled = position === items.length - 1;
     $("exam-back").onclick = () => goTo(position - 1);
@@ -1223,14 +1294,49 @@ render();
     return counts;
   }
 
+  function archive(test, prefs = {}) {
+    if (!test?.finished || test.historyId) return;
+    test.historyId = "bai-" + Date.now().toString(36) + "-" + (saved.history.length + 1).toString(36);
+    saved.history = [{id:test.historyId, test:{...test}, prefs}, ...saved.history].slice(0, 30);
+  }
+
+  function resultName(prefs) {
+    return prefs?.title ?? (prefs?.real ? "Đề thi thật" : prefs?.practice ? "Luyện tập" : "Thi thử");
+  }
+
+  function renderHistory() {
+    $("history-count").textContent = saved.history.length + " lượt đã hoàn thành · Lưu trên trình duyệt này";
+    $("history-empty").hidden = saved.history.length > 0;
+    $("history-list").replaceChildren(...saved.history.map(({id,test,prefs}) => {
+      const row = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = "#lich-su/" + id;
+      const body = document.createElement("div");
+      const title = document.createElement("h2");
+      title.textContent = resultName(prefs);
+      const meta = document.createElement("p");
+      const correct = test.items.filter(item => examStatus(test, item) === "correct").length;
+      const date = test.finishedAt ? new Date(test.finishedAt).toLocaleString("vi-VN") : "";
+      meta.textContent = [correct + "/" + test.items.length + " câu đúng",date].filter(Boolean).join(" · ");
+      const score = document.createElement("strong");
+      score.textContent = scoreFormat.format(correct * 10 / test.items.length) + " / 10";
+      body.append(title,meta);
+      link.append(body,score);
+      row.append(link);
+      return row;
+    }));
+  }
+
   function renderResult(test) {
     const counts = renderReview(test);
-    const retry = retryMode();
+    const history = historyRecord();
+    const prefs = history ? history.prefs : saved.prefs;
+    const retry = retryMode() || Boolean(history?.prefs?.retry);
     const points = counts.correct * 10 / counts.all;
-    $("result-title").textContent = retry ? "Kết quả luyện lại" : saved.prefs?.real ? "Kết quả Đề thi thật" : "Kết quả bài thi";
-    const source = {all:"Toàn bộ ngân hàng",0:"Đề 01",1:"Đề 02",2:"Ngân hàng trắc nghiệm"}[saved.prefs?.scope];
+    $("result-title").textContent = retry ? "Kết quả luyện lại" : "Kết quả " + resultName(prefs);
+    const source = {all:"Toàn bộ ngân hàng",0:"Đề 01",1:"Đề 02",2:"Ngân hàng trắc nghiệm"}[prefs?.scope];
     $("result-caption").textContent = [
-      retry || saved.prefs?.real ? "" : source,
+      retry || prefs?.real ? "" : source,
       counts.all + " câu",
       test.finished === "timeout" ? "Hết giờ, hệ thống đã tự nộp bài." : ""
     ].filter(Boolean).join(" · ");
@@ -1240,19 +1346,21 @@ render();
     $("result-wrong").textContent = counts.wrong;
     $("result-blank").textContent = counts.blank;
 
-    const start = test.startedAt ?? (retry ? NaN : test.deadline - saved.prefs?.minutes * 60000);
+    const start = test.startedAt ?? (retry ? NaN : test.deadline - prefs?.minutes * 60000);
     const end = test.finishedAt ?? (test.finished === "timeout" ? test.deadline : NaN);
-    const elapsed = Number.isFinite(start) && Number.isFinite(end) ? formatDuration(Math.max(0, Math.floor((end - start) / 1000))) : "—";
+    const elapsed = Number.isFinite(start) && Number.isFinite(end)
+      ? formatDuration(Math.max(0, Math.floor((end - start - (test.pausedMs ?? 0)) / 1000))) : "—";
     $("result-duration").textContent = elapsed;
 
-    const runningRetry = !retry && saved.retry && !saved.retry.finished;
-    $("retry-missed").hidden = counts.wrong === 0;
-    $("retry-missed").textContent = runningRetry ? "Tiếp tục luyện câu sai" : "Luyện lại " + counts.wrong + " câu sai";
-    $("repeat-exam").hidden = retry;
-    $("new-exam").hidden = retry;
-    $("retry-result-back").hidden = !retry;
-    $("result-breakdown").hidden = retry || !saved.prefs?.real;
-    if (!retry && saved.prefs?.real) {
+    const runningRetry = !retryMode() && saved.retry && !saved.retry.finished;
+    $("retry-missed").hidden = counts.missed === 0 && !runningRetry;
+    $("retry-missed").textContent = runningRetry ? "Tiếp tục lượt ôn đang làm"
+      : "Ôn lại " + counts.missed + " câu " + (counts.blank && counts.wrong ? "sai và bỏ trống" : counts.blank ? "bỏ trống" : "sai");
+    $("repeat-exam").hidden = history ? Boolean(saved.attempt && !saved.attempt.finished) : retry;
+    $("new-exam").hidden = Boolean(history) || retry;
+    $("retry-result-back").hidden = !retryMode();
+    $("result-breakdown").hidden = retry || !prefs?.real;
+    if (!retry && prefs?.real) {
       const groups = document.createElement("ul");
       groups.className = "exam-group-score";
       groups.setAttribute("aria-label", "Kết quả theo nhóm");
@@ -1268,56 +1376,99 @@ render();
   }
 
   function renderExam() {
-    const test = activeExam();
-    const setup = !test || (!retryMode() && pendingSetup && test.finished);
+    const test = viewedAttempt();
+    const setup = !test || (!historyRoute() && !retryMode() && pendingSetup && test.finished);
     $("exam-setup").hidden = !setup;
     $("exam-attempt").hidden = Boolean(setup || test?.finished);
     $("exam-result").hidden = Boolean(setup || !test?.finished);
     $("previous-result").hidden = !saved.attempt?.finished;
     if (setup) renderSetup();
     else if (test.finished) renderResult(test);
-    else if (updateClock()) renderActiveExam(test);
+    else if (test.pausedAt || updateClock()) renderActiveExam(test);
   }
 
   function startRetry() {
-    const test = activeExam();
+    const test = viewedAttempt();
     if (!test?.finished) return;
-    if (retryMode() || !saved.retry || saved.retry.finished) {
-      const wrong = test.items.filter(item => examStatus(test, item) === "wrong");
-      if (!wrong.length) return;
-      saved.retry = makeAttempt(wrong, null);
+    const history = historyRecord();
+    const route = retryMode() ? examRoute() : (history?.prefs?.real || realMode()) ? "#de-thi-that" : "#thi-thu";
+    if (!saved.retry || saved.retry.finished) {
+      const missed = test.items.filter(item => examStatus(test, item) !== "correct");
+      if (!missed.length) return;
+      const returnTo = retryMode() ? test.returnTo
+        : history ? location.hash : test.historyId ? "#lich-su/" + test.historyId : examRoute();
+      saved.retry = {...makeAttempt(missed, null), returnTo, route};
       persist();
     }
     pendingSetup = false;
-    reviewFilter = "all";
-    if (!retryMode()) location.hash = examRoute() + "/luyen-sai";
-    renderExam();
-    $("exam-prompt").focus();
+    location.hash = (saved.retry.route ?? route) + "/luyen-sai";
+    showMode();
+    $(saved.retry.pausedAt ? "resume-practice" : "exam-prompt").focus();
   }
 
   function backFromRetry() {
     pendingSetup = false;
-    location.hash = examRoute();
-    renderExam();
+    location.hash = saved.retry?.returnTo ?? examRoute();
+    showMode();
     $("result-title").focus();
   }
 
   $("exam-form").addEventListener("submit", newAttempt);
   $("exam-pool").addEventListener("change", updateLimit);
+  for (const id of ["style-timed", "style-practice"]) $(id).addEventListener("change", renderSetup);
   $("submit-exam").addEventListener("click", () => {
     if (!updateClock()) return;
+    submitting = activeExam();
+    const missing = submitting.items.length - Object.keys(submitting.answers).length;
+    $("submit-summary").textContent = missing ? "Còn " + missing + " câu bỏ trống. Các câu này được tính 0 điểm."
+      : "Bạn đã trả lời đủ " + submitting.items.length + " câu.";
+    $("submit-dialog").returnValue = "";
+    $("submit-dialog").showModal();
+  });
+  $("submit-dialog").addEventListener("close", () => {
+    if ($("submit-dialog").returnValue === "submit" && submitting === activeExam() && updateClock()) finish("manual");
+    submitting = null;
+  });
+  $("pause-practice").addEventListener("click", () => {
     const test = activeExam();
-    const missing = test.items.length - Object.keys(test.answers).length;
-    if (!confirm(missing ? "Còn " + missing + " câu chưa trả lời. Bạn muốn nộp bài?" : "Bạn muốn nộp bài?")) return;
-    if (updateClock()) finish("manual");
+    if (!test || test.finished || test.deadline !== null || test.pausedAt) return;
+    test.pausedAt = Date.now();
+    persist();
+    renderExam();
+    $("resume-practice").focus();
+  });
+  $("resume-practice").addEventListener("click", () => {
+    const test = activeExam();
+    if (!test?.pausedAt || test.finished) return;
+    test.pausedMs = (test.pausedMs ?? 0) + Date.now() - test.pausedAt;
+    delete test.pausedAt;
+    persist();
+    renderExam();
+    $("exam-prompt").focus();
+  });
+  window.addEventListener("practice-completed", event => {
+    const {items,answers,title,retry} = event.detail;
+    archive({items,answers,pdfBankRevision,position:0,finished:"manual",finishedAt:Date.now()},
+      {title:title + (retry ? " · Luyện lại" : ""), retry});
+    persist();
   });
   $("retry-missed").addEventListener("click", startRetry);
   $("retry-back").addEventListener("click", backFromRetry);
   $("retry-result-back").addEventListener("click", backFromRetry);
   $("repeat-exam").addEventListener("click", () => {
-    if (saved.attempt?.finished && Number.isFinite(saved.prefs?.minutes)) {
-      beginExam(saved.prefs, saved.attempt.items);
-    }
+    const test = viewedAttempt();
+    if (!test?.finished || (saved.attempt && !saved.attempt.finished)) return;
+    const previous = historyRecord()?.prefs ?? saved.prefs;
+    const practice = test.deadline == null;
+    const prefs = {
+      ...previous, real:Boolean(previous?.real) && !practice, practice,
+      minutes:Number.isFinite(previous?.minutes) ? previous.minutes : 30,
+      count:test.items.length, scope:previous?.scope ?? "all"
+    };
+    location.hash = prefs.real ? "#de-thi-that" : "#thi-thu";
+    beginExam(prefs, test.items);
+    showMode();
+    $("exam-prompt").focus();
   });
   $("new-exam").addEventListener("click", () => {
     pendingSetup = true;
@@ -1333,7 +1484,7 @@ render();
   for (const key of Object.keys(reviewLabels)) {
     $("review-" + key).addEventListener("click", () => {
       reviewFilter = key;
-      const test = activeExam();
+      const test = viewedAttempt();
       if (test?.finished) renderReview(test);
     });
   }
@@ -1345,6 +1496,14 @@ render();
   });
   document.addEventListener("visibilitychange", updateClock);
   setInterval(updateClock, 1000);
+  if (saved.attempt?.finished && !saved.attempt.historyId) {
+    archive(saved.attempt, saved.prefs);
+    persist();
+  }
+  if (saved.retry?.finished && !saved.retry.historyId) {
+    archive(saved.retry, {retry:true, title:"Luyện lại câu sai và bỏ trống"});
+    persist();
+  }
   showPrefs();
   updateClock();
   showMode();
